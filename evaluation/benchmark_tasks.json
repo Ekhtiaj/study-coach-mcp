@@ -1,0 +1,924 @@
+[
+  {
+    "task_id": "NE01",
+    "category": "note_extraction",
+    "prompt": "Summarize my Dynamic Programming lecture notes into exam key facts",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "optimal substructure",
+      "memoization",
+      "transition"
+    ]
+  },
+  {
+    "task_id": "NE02",
+    "category": "note_extraction",
+    "prompt": "Parse the DP notes and extract the climbing-stairs recurrence",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "dp[i]",
+      "base",
+      "climbing"
+    ]
+  },
+  {
+    "task_id": "NE03",
+    "category": "note_extraction",
+    "prompt": "Extract a concise summary of BFS vs DFS from my graph notes",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "BFS",
+      "DFS",
+      "O(V+E)"
+    ]
+  },
+  {
+    "task_id": "NE04",
+    "category": "note_extraction",
+    "prompt": "Parse graph notes and list shortest-path algorithms with complexities",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "Dijkstra",
+      "Bellman-Ford",
+      "Floyd"
+    ]
+  },
+  {
+    "task_id": "NE05",
+    "category": "note_extraction",
+    "prompt": "Summarize the four Coffman deadlock conditions from my OS notes",
+    "topic": "Operating Systems Deadlocks",
+    "note_file": "operating_systems_deadlocks.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "mutual exclusion",
+      "hold and wait",
+      "circular wait"
+    ]
+  },
+  {
+    "task_id": "NE06",
+    "category": "note_extraction",
+    "prompt": "Extract Banker's Algorithm exam keywords from deadlock notes",
+    "topic": "Operating Systems Deadlocks",
+    "note_file": "operating_systems_deadlocks.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "safe state",
+      "need",
+      "allocation"
+    ]
+  },
+  {
+    "task_id": "NE07",
+    "category": "note_extraction",
+    "prompt": "Summarize Bayes' theorem formula and definitions from my notes",
+    "topic": "Bayes Theorem",
+    "note_file": "probability_bayes_theorem.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "prior",
+      "posterior",
+      "likelihood"
+    ]
+  },
+  {
+    "task_id": "NE08",
+    "category": "note_extraction",
+    "prompt": "Parse probability notes and extract the medical-test worked pattern",
+    "topic": "Bayes Theorem",
+    "note_file": "probability_bayes_theorem.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "sensitivity",
+      "base-rate",
+      "specificity"
+    ]
+  },
+  {
+    "task_id": "NE09",
+    "category": "note_extraction",
+    "prompt": "Review DP notes and produce an exam checklist only",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "state definition",
+      "complexity",
+      "base cases"
+    ]
+  },
+  {
+    "task_id": "NE10",
+    "category": "note_extraction",
+    "prompt": "Extract MST algorithms and pitfalls from graph lecture notes",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t1_extract"
+    ],
+    "expected_agents": [
+      "note_extractor"
+    ],
+    "expected_tools": [
+      "list_study_notes",
+      "read_study_note"
+    ],
+    "validation_keywords": [
+      "Kruskal",
+      "Prim",
+      "Union-Find"
+    ]
+  },
+  {
+    "task_id": "QZ01",
+    "category": "quiz_mastery",
+    "prompt": "Make a 5-question quiz on Dynamic Programming mastery tracking",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "quiz",
+      "weak",
+      "mastery"
+    ]
+  },
+  {
+    "task_id": "QZ02",
+    "category": "quiz_mastery",
+    "prompt": "Generate practice questions on knapsack DP and record weak topics",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "knapsack",
+      "quiz",
+      "accuracy"
+    ]
+  },
+  {
+    "task_id": "QZ03",
+    "category": "quiz_mastery",
+    "prompt": "Create a short quiz on Dijkstra and track my mastery",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "Dijkstra",
+      "quiz",
+      "mastery"
+    ]
+  },
+  {
+    "task_id": "QZ04",
+    "category": "quiz_mastery",
+    "prompt": "Assess my BFS/DFS understanding with structured Q&A",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "BFS",
+      "DFS",
+      "question"
+    ]
+  },
+  {
+    "task_id": "QZ05",
+    "category": "quiz_mastery",
+    "prompt": "Quiz me on deadlock prevention vs avoidance and log mistakes",
+    "topic": "Operating Systems Deadlocks",
+    "note_file": "operating_systems_deadlocks.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "prevention",
+      "avoidance",
+      "weak"
+    ]
+  },
+  {
+    "task_id": "QZ06",
+    "category": "quiz_mastery",
+    "prompt": "Generate mastery drills for Banker's Algorithm safe states",
+    "topic": "Operating Systems Deadlocks",
+    "note_file": "operating_systems_deadlocks.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "safe state",
+      "quiz",
+      "Banker"
+    ]
+  },
+  {
+    "task_id": "QZ07",
+    "category": "quiz_mastery",
+    "prompt": "Make a Bayes theorem quiz and update topic accuracy",
+    "topic": "Bayes Theorem",
+    "note_file": "probability_bayes_theorem.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "posterior",
+      "quiz",
+      "accuracy"
+    ]
+  },
+  {
+    "task_id": "QZ08",
+    "category": "quiz_mastery",
+    "prompt": "Practice questions on base-rate fallacy with mastery tracking",
+    "topic": "Bayes Theorem",
+    "note_file": "probability_bayes_theorem.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "base-rate",
+      "quiz",
+      "mastery"
+    ]
+  },
+  {
+    "task_id": "QZ09",
+    "category": "quiz_mastery",
+    "prompt": "Test me on DP pitfalls and record incorrect attempts",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "pitfall",
+      "quiz",
+      "attempts"
+    ]
+  },
+  {
+    "task_id": "QZ10",
+    "category": "quiz_mastery",
+    "prompt": "Structured QA quiz on topological sort prerequisites",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "get_weak_topics",
+      "record_quiz_result",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "DAG",
+      "topological",
+      "quiz"
+    ]
+  },
+  {
+    "task_id": "CT01",
+    "category": "deep_concept",
+    "prompt": "Explain memoization vs tabulation with step-by-step reasoning",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "check_complexity_snippet"
+    ],
+    "validation_keywords": [
+      "memoization",
+      "tabulation",
+      "intuition"
+    ]
+  },
+  {
+    "task_id": "CT02",
+    "category": "deep_concept",
+    "prompt": "Diagnose why my knapsack recurrence is wrong and fix it",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "check_complexity_snippet"
+    ],
+    "validation_keywords": [
+      "error",
+      "transition",
+      "knapsack"
+    ]
+  },
+  {
+    "task_id": "CT03",
+    "category": "deep_concept",
+    "prompt": "Deep tutor: verify climbing-stairs complexity with a code snippet check",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "check_complexity_snippet"
+    ],
+    "validation_keywords": [
+      "complexity",
+      "O(n)",
+      "verify"
+    ]
+  },
+  {
+    "task_id": "CT04",
+    "category": "deep_concept",
+    "prompt": "Explain why Dijkstra fails with negative weights",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "check_complexity_snippet"
+    ],
+    "validation_keywords": [
+      "negative",
+      "Dijkstra",
+      "Bellman"
+    ]
+  },
+  {
+    "task_id": "CT05",
+    "category": "deep_concept",
+    "prompt": "Step-by-step explanation of Kruskal with Union-Find intuition",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "check_complexity_snippet"
+    ],
+    "validation_keywords": [
+      "Kruskal",
+      "Union-Find",
+      "MST"
+    ]
+  },
+  {
+    "task_id": "CT06",
+    "category": "deep_concept",
+    "prompt": "Deep explanation of safe vs unsafe states; diagnose a common misconception",
+    "topic": "Operating Systems Deadlocks",
+    "note_file": "operating_systems_deadlocks.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "check_complexity_snippet"
+    ],
+    "validation_keywords": [
+      "safe state",
+      "unsafe",
+      "deadlock"
+    ]
+  },
+  {
+    "task_id": "CT07",
+    "category": "deep_concept",
+    "prompt": "Walk through Banker's Algorithm with error diagnosis examples",
+    "topic": "Operating Systems Deadlocks",
+    "note_file": "operating_systems_deadlocks.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "check_complexity_snippet"
+    ],
+    "validation_keywords": [
+      "Banker",
+      "need",
+      "claim"
+    ]
+  },
+  {
+    "task_id": "CT08",
+    "category": "deep_concept",
+    "prompt": "Explain Bayes theorem deeply and verify a posterior calculation",
+    "topic": "Bayes Theorem",
+    "note_file": "probability_bayes_theorem.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "verify_math_expression"
+    ],
+    "validation_keywords": [
+      "P(H|E)",
+      "verify",
+      "posterior"
+    ]
+  },
+  {
+    "task_id": "CT09",
+    "category": "deep_concept",
+    "prompt": "Diagnose base-rate fallacy errors with step-by-step remediation",
+    "topic": "Bayes Theorem",
+    "note_file": "probability_bayes_theorem.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "check_complexity_snippet"
+    ],
+    "validation_keywords": [
+      "base-rate",
+      "prior",
+      "diagnosis"
+    ]
+  },
+  {
+    "task_id": "CT10",
+    "category": "deep_concept",
+    "prompt": "Deep concept tutor on Floyd-Warshall recurrence and pitfalls",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t2_tutor"
+    ],
+    "expected_agents": [
+      "concept_tutor"
+    ],
+    "expected_tools": [
+      "check_complexity_snippet"
+    ],
+    "validation_keywords": [
+      "Floyd",
+      "all-pairs",
+      "O(V^3)"
+    ]
+  },
+  {
+    "task_id": "MW01",
+    "category": "multi_step_exam_prep",
+    "prompt": "Full exam prep for Dynamic Programming: notes → deep concepts → quiz mastery",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "record_quiz_result"
+    ],
+    "validation_keywords": [
+      "optimal",
+      "quiz",
+      "explanation"
+    ]
+  },
+  {
+    "task_id": "MW02",
+    "category": "multi_step_exam_prep",
+    "prompt": "Prepare a combined DP workflow: extract facts, tutor knapsack, then assess mastery",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "get_weak_topics"
+    ],
+    "validation_keywords": [
+      "knapsack",
+      "fact",
+      "quiz"
+    ]
+  },
+  {
+    "task_id": "MW03",
+    "category": "multi_step_exam_prep",
+    "prompt": "Exam-prep workflow for graphs: summarize notes, explain Dijkstra, quiz me",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "record_quiz_result"
+    ],
+    "validation_keywords": [
+      "Dijkstra",
+      "summary",
+      "quiz"
+    ]
+  },
+  {
+    "task_id": "MW04",
+    "category": "multi_step_exam_prep",
+    "prompt": "Combined study plan: parse MST notes, deep Prim/Kruskal tutor, mastery quiz",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "get_topic_stats"
+    ],
+    "validation_keywords": [
+      "MST",
+      "Kruskal",
+      "quiz"
+    ]
+  },
+  {
+    "task_id": "MW05",
+    "category": "multi_step_exam_prep",
+    "prompt": "Full deadlock exam prep: extract Coffman conditions, tutor Banker's, quiz",
+    "topic": "Operating Systems Deadlocks",
+    "note_file": "operating_systems_deadlocks.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "record_quiz_result"
+    ],
+    "validation_keywords": [
+      "Coffman",
+      "Banker",
+      "quiz"
+    ]
+  },
+  {
+    "task_id": "MW06",
+    "category": "multi_step_exam_prep",
+    "prompt": "Multi-step OS workflow: notes summary, diagnose unsafe-state myths, assess",
+    "topic": "Operating Systems Deadlocks",
+    "note_file": "operating_systems_deadlocks.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "get_weak_topics"
+    ],
+    "validation_keywords": [
+      "unsafe",
+      "deadlock",
+      "mastery"
+    ]
+  },
+  {
+    "task_id": "MW07",
+    "category": "multi_step_exam_prep",
+    "prompt": "Complete Bayes exam prep: summarize notes, verify a calculation, quiz mastery",
+    "topic": "Bayes Theorem",
+    "note_file": "probability_bayes_theorem.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "verify_math_expression",
+      "record_quiz_result"
+    ],
+    "validation_keywords": [
+      "Bayes",
+      "posterior",
+      "quiz"
+    ]
+  },
+  {
+    "task_id": "MW08",
+    "category": "multi_step_exam_prep",
+    "prompt": "Combined probability workflow: extract priors/likelihoods, deep tutor, drills",
+    "topic": "Bayes Theorem",
+    "note_file": "probability_bayes_theorem.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "get_weak_topics"
+    ],
+    "validation_keywords": [
+      "prior",
+      "likelihood",
+      "quiz"
+    ]
+  },
+  {
+    "task_id": "MW09",
+    "category": "multi_step_exam_prep",
+    "prompt": "End-to-end DP coaching: parse notes, complexity verification, then weak-topic quiz",
+    "topic": "Dynamic Programming",
+    "note_file": "dynamic_programming.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "check_complexity_snippet",
+      "record_quiz_result"
+    ],
+    "validation_keywords": [
+      "complexity",
+      "quiz",
+      "fact"
+    ]
+  },
+  {
+    "task_id": "MW10",
+    "category": "multi_step_exam_prep",
+    "prompt": "Full graph exam workflow: notes → BFS/DFS deep dive → mastery tracking",
+    "topic": "Graph Algorithms",
+    "note_file": "graph_algorithms.md",
+    "expected_subtasks": [
+      "t1_extract",
+      "t2_tutor",
+      "t3_quiz"
+    ],
+    "expected_agents": [
+      "note_extractor",
+      "concept_tutor",
+      "quiz_tracker"
+    ],
+    "expected_tools": [
+      "read_study_note",
+      "record_quiz_result"
+    ],
+    "validation_keywords": [
+      "BFS",
+      "DFS",
+      "mastery"
+    ]
+  }
+]

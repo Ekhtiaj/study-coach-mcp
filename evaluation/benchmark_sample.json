@@ -1,0 +1,56 @@
+[
+  {
+    "id": "easy_01",
+    "tier": "easy",
+    "category": "note_extraction",
+    "goal": "Summarize my Dynamic Programming lecture notes into exam key facts",
+    "topic": "Dynamic Programming",
+    "expected_agent": "note_extractor",
+    "expected_skills": ["parsing", "summarization", "fact_extraction"]
+  },
+  {
+    "id": "easy_02",
+    "tier": "easy",
+    "category": "assessment",
+    "goal": "Make a 3-question quiz on climbing stairs DP",
+    "topic": "Climbing Stairs",
+    "expected_agent": "quiz_tracker",
+    "expected_skills": ["quiz_generation", "structured_qa"]
+  },
+  {
+    "id": "medium_01",
+    "tier": "medium",
+    "category": "tutoring",
+    "goal": "Explain the difference between memoization and tabulation with step-by-step reasoning",
+    "topic": "Dynamic Programming",
+    "expected_agent": "concept_tutor",
+    "expected_skills": ["deep_reasoning", "step_by_step_explanation"]
+  },
+  {
+    "id": "medium_02",
+    "tier": "medium",
+    "category": "exam_prep",
+    "goal": "Prepare for tomorrow's DP exam: extract notes, teach knapsack intuition, then quiz me",
+    "topic": "0/1 Knapsack",
+    "expected_agent": "multi",
+    "expected_skills": ["fact_extraction", "deep_reasoning", "quiz_generation", "mastery_tracking"]
+  },
+  {
+    "id": "hard_01",
+    "tier": "hard",
+    "category": "diagnosis",
+    "goal": "Deep tutor session on interval DP for matrix chain multiplication, then assess mastery gaps",
+    "topic": "Interval DP",
+    "expected_agent": "multi",
+    "expected_skills": ["deep_reasoning", "error_diagnosis", "mastery_tracking", "quiz_generation"]
+  },
+  {
+    "id": "hard_02",
+    "tier": "hard",
+    "category": "full_pipeline",
+    "goal": "Build a full exam-prep plan for Dynamic Programming: notes → deep concepts → weak-topic drills",
+    "topic": "Dynamic Programming",
+    "expected_agent": "multi",
+    "expected_skills": ["parsing", "fact_extraction", "deep_reasoning", "quiz_generation", "mastery_tracking"]
+  }
+]

@@ -1,0 +1,157 @@
+"""LLM task decomposer with strict JSON parsing + deterministic fallback."""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+
+from core.schemas import DecompositionPlan, Subtask
+
+SKILL_VOCAB = {
+    "parsing",
+    "summarization",
+    "fact_extraction",
+    "quiz_generation",
+    "mastery_tracking",
+    "structured_qa",
+    "deep_reasoning",
+    "error_diagnosis",
+    "step_by_step_explanation",
+    "code_verification",
+}
+
+
+class GoalDecomposer:
+    """Break a study goal into ordered, dependency-aware, skill-tagged subtasks."""
+
+    def __init__(self, llm_client: Any | None = None, model: str | None = None) -> None:
+        self.llm_client = llm_client
+        self.model = model
+
+    def decompose(self, goal: str, topic_hint: str | None = None) -> DecompositionPlan:
+        if self.llm_client and self.model:
+            try:
+                return self._via_llm(goal, topic_hint)
+            except Exception:
+                pass
+        return self._heuristic(goal, topic_hint)
+
+    def _via_llm(self, goal: str, topic_hint: str | None) -> DecompositionPlan:
+        prompt = (
+            "Decompose into 2-5 ordered subtasks. Return ONLY JSON with keys "
+            "rationale, subtasks[{id,description,required_skills,priority,depends_on,mcp_tools}]. "
+            f"Skills must be from {sorted(SKILL_VOCAB)}.\n"
+            f"Goal: {goal}\nTopic: {topic_hint or 'none'}"
+        )
+        resp = self.llm_client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {"role": "system", "content": "Output strict JSON only."},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.2,
+        )
+        data = _extract_json(resp.choices[0].message.content or "")
+        subtasks = [Subtask.model_validate(s) for s in data.get("subtasks", [])]
+        if not subtasks:
+            raise ValueError("empty subtasks")
+        return DecompositionPlan(
+            goal=goal,
+            subtasks=subtasks,
+            rationale=data.get("rationale", "LLM"),
+            source="llm",
+        )
+
+    def _heuristic(self, goal: str, topic_hint: str | None) -> DecompositionPlan:
+        topic = topic_hint or _guess_topic(goal)
+        g = goal.lower()
+        wants_quiz = any(k in g for k in ("quiz", "test", "practice", "assess", "mastery", "weak"))
+        wants_explain = any(
+            k in g for k in ("explain", "tutor", "deep", "diagnose", "concept", "verify", "code")
+        )
+        wants_notes = any(
+            k in g for k in ("note", "summary", "summarize", "extract", "parse", "review")
+        )
+        wants_full = any(k in g for k in ("prepare", "exam", "full", "workflow", "combined"))
+        if wants_full or not (wants_quiz or wants_explain or wants_notes):
+            wants_notes = wants_explain = wants_quiz = True
+
+        subtasks: list[Subtask] = []
+        if wants_notes:
+            subtasks.append(
+                Subtask(
+                    id="t1_extract",
+                    description=f"Parse/summarize notes and extract key facts on {topic}",
+                    required_skills=["parsing", "summarization", "fact_extraction"],
+                    priority=0.9,
+                    mcp_tools=["list_study_notes", "read_study_note", "search_notes"],
+                    context_keys=["notes_excerpt"],
+                )
+            )
+        if wants_explain:
+            tools = ["verify_math_expression"] if "bayes" in g or "prob" in g or "math" in g else []
+            if "code" in g or "complexity" in g or "dp" in g:
+                tools.append("check_complexity_snippet")
+            subtasks.append(
+                Subtask(
+                    id="t2_tutor",
+                    description=f"Deep step-by-step explanation / error diagnosis for {topic}",
+                    required_skills=[
+                        "deep_reasoning",
+                        "step_by_step_explanation",
+                        "error_diagnosis",
+                        "code_verification",
+                    ],
+                    priority=0.85,
+                    depends_on=["t1_extract"] if wants_notes else [],
+                    mcp_tools=tools,
+                    context_keys=["compressed_facts", "notes_excerpt"],
+                )
+            )
+        if wants_quiz:
+            subtasks.append(
+                Subtask(
+                    id="t3_quiz",
+                    description=f"Generate quiz and update mastery tracking for {topic}",
+                    required_skills=["quiz_generation", "mastery_tracking", "structured_qa"],
+                    priority=0.8,
+                    depends_on=["t1_extract"] if wants_notes else [],
+                    mcp_tools=["get_weak_topics", "record_quiz_result", "get_topic_stats"],
+                    context_keys=["compressed_facts", "weak_topics"],
+                )
+            )
+        return DecompositionPlan(
+            goal=goal,
+            subtasks=subtasks,
+            rationale="Deterministic keyword→skill mapping with MCP tool hints.",
+            source="heuristic_fallback",
+        )
+
+
+def _guess_topic(goal: str) -> str:
+    mapping = [
+        ("dynamic programming", "Dynamic Programming"),
+        ("knapsack", "0/1 Knapsack"),
+        ("graph", "Graph Algorithms"),
+        ("dijkstra", "Shortest Paths"),
+        ("deadlock", "Operating Systems Deadlocks"),
+        ("bayes", "Bayes Theorem"),
+        ("probability", "Probability"),
+    ]
+    gl = goal.lower()
+    for needle, label in mapping:
+        if needle in gl:
+            return label
+    return "General Study Topic"
+
+
+def _extract_json(text: str) -> dict[str, Any]:
+    text = text.strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        m = re.search(r"\{[\s\S]*\}", text)
+        if not m:
+            raise
+        return json.loads(m.group(0))
