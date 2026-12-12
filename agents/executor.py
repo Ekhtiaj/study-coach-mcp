@@ -1,11 +1,15 @@
-"""Execute assigned subtasks with retry/backoff and graceful mock fallback."""
+"""Execute assigned subtasks with retry/backoff.
+
+Mock responses are only used when ``mock=True`` (evaluation / ablation).
+Live mode never silently substitutes mock content after an API failure.
+"""
 
 from __future__ import annotations
 
 import time
 from typing import Any
 
-from openai import APIConnectionError, APIError, OpenAI, RateLimitError
+from openai import APIConnectionError, APIError, AuthenticationError, OpenAI, RateLimitError
 
 from agents.profiles import build_client
 from core.knowledge import answer_followup
@@ -90,6 +94,11 @@ class AgentExecutor:
                     execution_sec=round(time.perf_counter() - t0, 3),
                     tokens=tokens,
                 )
+            except AuthenticationError as exc:
+                raise RuntimeError(
+                    f"Authentication failed for agent `{agent.agent_id}` "
+                    f"(model={agent.model}, key env={agent.api_key_env}): {exc}"
+                ) from exc
             except (RateLimitError, APIConnectionError, APIError, TimeoutError, OSError) as exc:
                 last_err = exc
                 if attempt < self.max_retries:
@@ -97,21 +106,12 @@ class AgentExecutor:
                     continue
                 break
 
-        content = (
-            answer_followup(state.topic, question or subtask.description)
-            if followup
-            else self._mock(agent, subtask, state, context)
-        )
-        reason = f"{type(last_err).__name__}: {last_err}" if last_err else "unknown"
-        return AgentResult(
-            subtask_id=subtask.id,
-            agent_id=agent.agent_id,
-            content=content,  # clean mock body; reason kept in fallback_reason
-            tool_traces=tool_traces,
-            mock=True,
-            execution_sec=round(time.perf_counter() - t0, 3),
-            tokens=TokenUsage(total_tokens=(len(context) + len(content)) // 4),
-            fallback_reason=reason,
+        reason = f"{type(last_err).__name__}: {last_err}" if last_err else "unknown API failure"
+        raise RuntimeError(
+            f"Live API call failed for agent `{agent.agent_id}` "
+            f"(model={agent.model}) after {self.max_retries + 1} attempt(s): {reason}. "
+            "Check `.env` keys, model availability, and provider rate limits. "
+            "Mock answers are not used as a silent fallback in live mode."
         )
 
     @staticmethod

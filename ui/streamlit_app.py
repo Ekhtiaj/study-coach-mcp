@@ -159,36 +159,28 @@ def _sidebar(store: ConversationStore) -> dict:
             else:
                 st.info("Note file not found.")
 
-        st.markdown("### Run settings")
-        mock = st.toggle(
-            "Mock mode (no live API calls)",
-            value=True,
-            help="Keep ON for classroom demos. Turn OFF only if OpenRouter keys work.",
-        )
-        if mock:
-            st.success("Mock ON — safe and fast.")
-        else:
-            st.warning("Live mode — may hit free-tier rate limits.")
-
-        mode = st.selectbox(
-            "Routing mode",
-            options=[m.value for m in RoutingMode],
-            index=0,
-            format_func=lambda m: {
-                "dynamic": "Dynamic (recommended)",
-                "capability_only": "Capability only",
-                "static_round_robin": "Round-robin (baseline)",
-                "static_fixed": "Fixed rules (baseline)",
-            }.get(m, m),
-            help="Research ablation modes. Use Dynamic unless comparing baselines.",
-        )
-        st.info(MODE_HELP.get(mode, ""))
-
-        with st.expander("Score weights (Dynamic mode)"):
-            st.caption("Score = capability − cost − load (higher wins)")
-            w_cap = st.slider("Capability weight", 0.0, 1.0, 0.60, 0.05)
-            w_cost = st.slider("Cost weight", 0.0, 1.0, 0.25, 0.05)
-            w_load = st.slider("Load weight", 0.0, 1.0, 0.15, 0.05)
+        # Live API is always used for normal study sessions. Mock remains
+        # available to evaluation/ablation scripts via StudyCoachOrchestrator(mock=True).
+        # Score weights use backend defaults (w_cap=0.60, w_cost=0.25, w_load=0.15).
+        mode = RoutingMode.DYNAMIC.value
+        with st.expander("Advanced / research settings", expanded=False):
+            st.caption(
+                "Normal study sessions use Dynamic routing automatically. "
+                "Other modes are for research comparisons and ablation baselines."
+            )
+            mode = st.selectbox(
+                "Routing mode",
+                options=[m.value for m in RoutingMode],
+                index=0,
+                format_func=lambda m: {
+                    "dynamic": "Dynamic (default)",
+                    "capability_only": "Capability only",
+                    "static_round_robin": "Round-robin (baseline)",
+                    "static_fixed": "Fixed rules (baseline)",
+                }.get(m, m),
+                help="Research ablation modes. Leave as Dynamic for normal study use.",
+            )
+            st.caption(MODE_HELP.get(mode, ""))
 
         st.markdown("### Conversations")
         if st.button("Start a new conversation", use_container_width=True):
@@ -228,11 +220,7 @@ def _sidebar(store: ConversationStore) -> dict:
 
     return {
         "note": note,
-        "mock": mock,
         "mode": mode,
-        "w_cap": w_cap,
-        "w_cost": w_cost,
-        "w_load": w_load,
     }
 
 
@@ -286,8 +274,7 @@ def _welcome(settings: dict) -> None:
     st.markdown("#### Start a study session")
     st.caption(
         f"Using note: **{NOTE_LABELS.get(settings['note'], settings['note'])}** · "
-        f"mode: **{settings['mode'].replace('_', ' ')}** · "
-        f"{'mock (safe)' if settings['mock'] else 'live API'}"
+        f"routing: **{settings['mode'].replace('_', ' ')}**"
     )
     st.write("Pick a quick start, or just type your own question below:")
     cols = st.columns(2)
@@ -302,7 +289,6 @@ def _welcome(settings: dict) -> None:
 
 def _context_bar(state, settings: dict) -> None:
     mode = settings["mode"].replace("_", " ")
-    api = "mock" if settings["mock"] else "live"
     msgs = len(getattr(state, "agent_messages", []) or [])
     st.markdown(
         f"""
@@ -312,7 +298,6 @@ def _context_bar(state, settings: dict) -> None:
           <span class="ctx-pill">Shared facts: {len(state.compressed_facts)}</span>
           <span class="ctx-pill">Agent msgs: {msgs}</span>
           <span class="ctx-pill">Routing: {mode}</span>
-          <span class="ctx-pill">API: {api}</span>
           <span class="ctx-pill">Session: {state.session_id}</span>
         </div>
         """,
@@ -356,11 +341,8 @@ def _handle_turn(message: str, settings: dict, store: ConversationStore) -> None
     state = st.session_state.get("state")
     orch = StudyCoachOrchestrator(
         routing_mode=settings["mode"],
-        mock=settings["mock"],
+        mock=False,
         note_filename=settings["note"],
-        w_cap=settings["w_cap"],
-        w_cost=settings["w_cost"],
-        w_load=settings["w_load"],
     )
     with st.spinner("Working: split the goal → pick agents → call tools → write the answer…"):
         try:
@@ -369,7 +351,19 @@ def _handle_turn(message: str, settings: dict, store: ConversationStore) -> None
             else:
                 new_state = orch.continue_(state, message)
         except Exception as exc:  # noqa: BLE001
-            st.error(f"Something went wrong: {exc}")
+            err = str(exc)
+            if "Missing API key" in err or "api_key" in err.lower():
+                st.error(
+                    f"API key missing or invalid: {exc}\n\n"
+                    "Add your OpenRouter keys to `.env` (see `.env.example`), "
+                    "then restart Streamlit."
+                )
+            else:
+                st.error(
+                    f"Live API call failed: {exc}\n\n"
+                    "Check your `.env` keys, model IDs, and OpenRouter account status. "
+                    "The app does not fall back to mock answers during normal study use."
+                )
             st.stop()
     st.session_state["state"] = new_state
     try:

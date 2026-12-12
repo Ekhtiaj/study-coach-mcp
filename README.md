@@ -31,11 +31,20 @@ Score(a, t) = w_cap * CapMatch(a, t) - w_cost * CostNorm(a) - w_load * LoadNorm(
 defaults: w_cap=0.60, w_cost=0.25, w_load=0.15
 ```
 
+Weights are applied automatically by the router. Ordinary users do not configure them in the UI. Scoring breakdowns remain visible in the Streamlit research view.
+
 | Agent | Model | Skills | Cost / Latency |
 |-------|-------|--------|----------------|
 | `note_extractor` | `nvidia/nemotron-3.5-lightning:free` | parsing, summarization, fact_extraction | 0.10 / 0.8s |
 | `quiz_tracker` | `google/gemma-4-26b-a4b-it:free` | quiz_generation, mastery_tracking, structured_qa | 0.35 / 1.3s |
 | `concept_tutor` | `nvidia/nemotron-3-ultra-550b-a55b:free` | deep_reasoning, error_diagnosis, step_by_step_explanation, code_verification | 1.50 / 3.0s |
+
+Routing strategies (Dynamic is the default for the app; others are for research):
+
+1. `dynamic` — skills + cost + load
+2. `capability_only` — skill match only
+3. `static_round_robin` — cycle agents
+4. `static_fixed` — hard-coded skill→agent rules
 
 ---
 
@@ -50,37 +59,38 @@ pip install -r requirements.txt
 
 PowerShell: use `.\.venv\Scripts\Activate.ps1` instead of `activate.bat`.
 
-Keys load automatically from `.env` (no shell exports needed).
+Copy `.env.example` to `.env` and fill in OpenRouter API keys. Keys load automatically from `.env` (no shell exports needed).
+
+The Streamlit app always uses **live** API calls. If a key is missing or the provider errors, the UI shows a clear error — it does not silently switch to mock answers.
 
 ---
 
 ## Run commands
 
-### 1) Live / mock CLI demo
-```bat
-python main.py --mock
-python main.py
-python main.py --compare-modes
-python main.py --mock --chat        # multi-turn: follow-ups keep context
-python main.py --mock --experiment  # acceptance experiments
-```
+### 1) Streamlit student workspace (main application)
 
-### 2) Streamlit student workspace (UI)
 ```bat
 streamlit run ui/streamlit_app.py
 ```
-Chat-first: ask a question, then keep asking follow-ups. Conversations are saved
-under `study_sessions/` and can be resumed from the sidebar. Upload `.md` / `.txt` / `.pdf` notes.
 
-### 3) Benchmark + ablation study
+Chat-first: ask a question, then keep asking follow-ups. Conversations are saved under `study_sessions/` and can be resumed from the sidebar. Upload `.md` / `.txt` / `.pdf` notes.
+
+Dynamic agent selection runs automatically. Optional research routing modes live under **Advanced / research settings** in the sidebar. Expand **Research view** after a turn to inspect routing scores, MCP tool traces, messaging, and latency.
+
+### 2) Benchmark + ablation study
+
 ```bat
 python evaluation/generate_benchmark.py
-python evaluation/run_ablation.py --limit 4 --mock   # quick smoke
+python evaluation/run_ablation.py --limit 4 --mock   # quick smoke (mock OK for research)
 python evaluation/run_ablation.py --burst-load        # full 40-task study
 ```
 
-### 4) Offline acceptance self-check
+Mock mode remains available for reproducible experiments and offline testing via script flags / `StudyCoachOrchestrator(mock=True)`.
+
+### 3) Acceptance experiments + offline self-check
+
 ```bat
+python evaluation/experiments.py
 python scripts/self_check.py
 ```
 
@@ -113,6 +123,7 @@ The orchestrator calls the **orchestration** tools for every turn, then domain t
 | `core/` | schemas, decomposer, router, messaging, scheduler, state, orchestrator |
 | `evaluation/` | 40-task benchmark, metrics, ablation, plots, acceptance experiments |
 | `ui/streamlit_app.py` | Chat-first student UI + research inspector |
+| `scripts/self_check.py` | Offline acceptance self-check |
 | `study_notes/` | DP, graphs, OS deadlocks, Bayes samples |
 
 ---
