@@ -111,6 +111,33 @@ class TokenUsage(BaseModel):
     total_tokens: int = 0
 
 
+class ConversationTurn(BaseModel):
+    """One user → assistant exchange retained for multi-turn context."""
+
+    turn: int
+    user: str
+    assistant: str
+    topic: str = ""
+    agents: list[str] = Field(default_factory=list)
+    subtasks: list[str] = Field(default_factory=list)
+    facts_carried: int = 0
+    ts: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class AgentMessage(BaseModel):
+    """Addressed inter-agent message (handoff / request / broadcast)."""
+
+    message_id: str
+    session_id: str
+    from_agent: str
+    to_agent: str  # concrete agent_id or "*" for broadcast
+    kind: str = "handoff"
+    content: str
+    related_subtask: str = ""
+    read: bool = False
+    ts: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 class SharedStudyState(BaseModel):
     """Unified shared context across agents in one session."""
 
@@ -123,6 +150,7 @@ class SharedStudyState(BaseModel):
     weak_topics: list[str] = Field(default_factory=list)
     notes_excerpt: str = ""
     messages: list[dict[str, str]] = Field(default_factory=list)
+    agent_messages: list[AgentMessage] = Field(default_factory=list)
     routing_log: list[RoutingDecision] = Field(default_factory=list)
     conflict_log: list[ConflictRecord] = Field(default_factory=list)
     telemetry: list[TelemetryEvent] = Field(default_factory=list)
@@ -132,11 +160,21 @@ class SharedStudyState(BaseModel):
     mock: bool = False
     used_fallback: bool = False
     aggregated_response: str = ""
+    schedule_waves: list[list[str]] = Field(default_factory=list)
+
+    # Multi-turn conversation support (context is never lost between turns)
+    turns: list[ConversationTurn] = Field(default_factory=list)
+    turn_index: int = 0
+    note_filename: str = ""
 
     # Back-compat aliases used by older helpers
     @property
     def key_facts(self) -> list[str]:
         return self.compressed_facts
+
+    @property
+    def latest_user_message(self) -> str:
+        return self.turns[-1].user if self.turns else self.goal
 
 
 class AgentResult(BaseModel):

@@ -8,6 +8,7 @@ from typing import Any
 from openai import APIConnectionError, APIError, OpenAI, RateLimitError
 
 from agents.profiles import build_client
+from core.knowledge import answer_followup
 from core.schemas import AgentProfile, AgentResult, SharedStudyState, Subtask, TokenUsage
 
 
@@ -26,16 +27,29 @@ class AgentExecutor:
         state: SharedStudyState,
         context: str,
         tool_traces: list[dict[str, Any]] | None = None,
+        *,
+        question: str = "",
+        history: str = "",
+        followup: bool = False,
     ) -> AgentResult:
         tool_traces = tool_traces or []
         if self.mock:
-            content = self._mock(agent, subtask, state, context)
+            content = (
+                answer_followup(state.topic, question or subtask.description)
+                if followup
+                else self._mock(agent, subtask, state, context)
+            )
+            # Deterministic, load-aware latency model so mock ablations still
+            # expose the cost of choosing slow/loaded agents (clearly labeled
+            # as modeled in the report).
+            modeled_sec = round(agent.base_latency_sec * (0.6 + 0.4 * agent.load_norm()), 3)
             return AgentResult(
                 subtask_id=subtask.id,
                 agent_id=agent.agent_id,
                 content=content,
                 tool_traces=tool_traces,
                 mock=True,
+                execution_sec=modeled_sec,
                 tokens=TokenUsage(
                     prompt_tokens=len(context) // 4,
                     completion_tokens=len(content) // 4,
@@ -53,16 +67,7 @@ class AgentExecutor:
                     model=agent.model,
                     messages=[
                         {"role": "system", "content": agent.system_prompt},
-                        {
-                            "role": "user",
-                            "content": (
-                                f"Subtask: {subtask.description}\n"
-                                f"Required skills: {subtask.required_skills}\n\n"
-                                f"Write a clear, exam-ready response with headings and bullets.\n"
-                                f"Avoid fluff. Include examples where helpful.\n\n"
-                                f"Context:\n{context}"
-                            ),
-                        },
+                        {"role": "user", "content": self._user_prompt(subtask, context, question, history)},
                     ],
                     temperature=0.35,
                 )
@@ -92,7 +97,11 @@ class AgentExecutor:
                     continue
                 break
 
-        content = self._mock(agent, subtask, state, context)
+        content = (
+            answer_followup(state.topic, question or subtask.description)
+            if followup
+            else self._mock(agent, subtask, state, context)
+        )
         reason = f"{type(last_err).__name__}: {last_err}" if last_err else "unknown"
         return AgentResult(
             subtask_id=subtask.id,
@@ -104,6 +113,29 @@ class AgentExecutor:
             tokens=TokenUsage(total_tokens=(len(context) + len(content)) // 4),
             fallback_reason=reason,
         )
+
+    @staticmethod
+    def _user_prompt(subtask: Subtask, context: str, question: str, history: str) -> str:
+        parts = [
+            f"Current user question: {question or subtask.description}",
+            f"Subtask: {subtask.description}",
+            f"Required skills: {subtask.required_skills}",
+            "",
+        ]
+        if history:
+            parts.append("Conversation so far (retain this context; stay consistent):")
+            parts.append(history[:2000])
+            parts.append("")
+        parts.append("Grounding rules:")
+        parts.append("- Answer the current user question directly and accurately.")
+        parts.append("- Use ONLY the provided notes/context for facts; if something is not")
+        parts.append("  covered, say so explicitly instead of inventing it.")
+        parts.append("- Keep continuity with the conversation above; do not repeat everything.")
+        parts.append("- Be exam-ready: clear headings, short bullets, one concrete example.")
+        parts.append("")
+        parts.append("Context:")
+        parts.append(context)
+        return "\n".join(parts)
 
     def _client(self, agent: AgentProfile) -> OpenAI:
         if agent.agent_id not in self._clients:

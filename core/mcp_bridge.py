@@ -1,8 +1,14 @@
-"""Stdio MCP client bridge across notes / progress / verify servers."""
+"""Stdio MCP client bridge across notes / progress / verify / orchestration.
+
+Set ``MCP_FORCE_INPROC=1`` to call the same MCP tool functions in-process (no
+subprocess spawn). This keeps tool behaviour identical while making large
+batch ablations fast and deterministic; the interactive app still uses stdio.
+"""
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -10,11 +16,12 @@ from typing import Any
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from mcp_servers import notes_server, progress_server, verify_server
+from mcp_servers import notes_server, orchestration_server, progress_server, verify_server
 
 ROOT = Path(__file__).resolve().parents[1]
 
 _INPROC: dict[str, Any] = {
+    # Domain tools
     "list_study_notes": notes_server.list_study_notes,
     "read_study_note": notes_server.read_study_note,
     "search_notes": notes_server.search_notes,
@@ -23,12 +30,18 @@ _INPROC: dict[str, Any] = {
     "get_topic_stats": progress_server.get_topic_stats,
     "verify_math_expression": verify_server.verify_math_expression,
     "check_complexity_snippet": verify_server.check_complexity_snippet,
+    # Orchestration tools (teacher acceptance surface)
+    "decompose_task": orchestration_server.decompose_task,
+    "select_agent": orchestration_server.select_agent,
+    "collaborate_agents": orchestration_server.collaborate_agents,
+    "aggregate_results": orchestration_server.aggregate_results,
 }
 
 _SERVER_SCRIPTS = {
     "notes": ROOT / "mcp_servers" / "notes_server.py",
     "progress": ROOT / "mcp_servers" / "progress_server.py",
     "verify": ROOT / "mcp_servers" / "verify_server.py",
+    "orchestration": ROOT / "mcp_servers" / "orchestration_server.py",
 }
 
 _TOOL_SERVER = {
@@ -40,6 +53,10 @@ _TOOL_SERVER = {
     "get_topic_stats": "progress",
     "verify_math_expression": "verify",
     "check_complexity_snippet": "verify",
+    "decompose_task": "orchestration",
+    "select_agent": "orchestration",
+    "collaborate_agents": "orchestration",
+    "aggregate_results": "orchestration",
 }
 
 
@@ -81,6 +98,12 @@ async def call_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -> d
     server_key = _TOOL_SERVER.get(name)
     if not server_key:
         raise KeyError(f"Unknown MCP tool: {name}")
+
+    if os.getenv("MCP_FORCE_INPROC") in {"1", "true", "True"}:
+        fn = _INPROC[name]
+        payload = fn(**arguments) if arguments else fn()
+        return {"tool": name, "transport": "inproc", "result": payload}
+
     try:
         async with stdio_client(_params(server_key)) as streams:
             async with ClientSession(*streams) as session:

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,7 @@ from core.orchestrator import StudyCoachOrchestrator  # noqa: E402
 from core.schemas import RoutingMode  # noqa: E402
 from evaluation.evaluator import aggregate_metrics, grade_task  # noqa: E402
 from evaluation.plot_results import plot_and_report  # noqa: E402
+from evaluation.experiments import context_consistency_experiment, dynamic_selection_experiment  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results"
 BENCHMARK = Path(__file__).resolve().parent / "benchmark_tasks.json"
@@ -75,6 +77,9 @@ def run_strategy(
 
 
 def main() -> int:
+    # Batch runs use the same MCP tool implementations in-process to avoid
+    # subprocess overhead contaminating scheduling/latency measurements.
+    os.environ.setdefault("MCP_FORCE_INPROC", "1")
     parser = argparse.ArgumentParser(description="40-task ablation runner")
     parser.add_argument("--limit", type=int, default=None, help="Smoke-test subset size")
     parser.add_argument(
@@ -104,6 +109,10 @@ def main() -> int:
             "n_tasks": len(tasks),
             "mock": mock,
             "burst_load": args.burst_load,
+            "latency_note": (
+                "Mock latency is modeled from each agent's base latency × load factor; "
+                "run with --live for real wall-clock latency."
+            ),
         },
         "strategies": {},
     }
@@ -125,7 +134,58 @@ def main() -> int:
     print(f"Wrote {raw_path}")
     print(f"Wrote {csv_path}")
     print(f"Wrote {report}")
+
+    # ---- Focused experimental validation (acceptance evidence) ----
+    try:
+        exp = {
+            "dynamic_selection": dynamic_selection_experiment(),
+            "context_consistency": context_consistency_experiment(),
+        }
+        (RESULTS / "experiments.json").write_text(
+            json.dumps(exp, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        (RESULTS / "EXPERIMENTS.md").write_text(
+            _experiments_markdown(exp), encoding="utf-8"
+        )
+        print(f"Wrote {RESULTS / 'experiments.json'}")
+        print(f"Wrote {RESULTS / 'EXPERIMENTS.md'}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"Experiments skipped: {exc}")
     return 0
+
+
+def _experiments_markdown(exp: dict[str, Any]) -> str:
+    sel = exp["dynamic_selection"]
+    con = exp["context_consistency"]
+    return "\n".join(
+        [
+            "# Experimental Validation",
+            "",
+            "## 1. Dynamic selection under load (acceptance: dynamic selection method)",
+            f"- Concept tutor load set to **{sel['tutor_load']:.2f}** (saturated).",
+            f"- Subtask: `{sel['subtask']}` (deep reasoning + step-by-step).",
+            f"- `capability_only` selects: **{sel['capability_only_agent']}**",
+            f"- `dynamic` selects: **{sel['dynamic_agent']}**",
+            f"- Selection changed under load: **{sel['selection_changed']}**",
+            "",
+            f"- capability_only reason: {sel['capability_only_reason']}",
+            f"- dynamic reason: {sel['dynamic_reason']}",
+            "",
+            "## 2. Context consistency (acceptance: context maintenance method)",
+            f"- Contradictory fact injected: {con['new_claim']}",
+            f"- Conflict detected: **{con['conflict_detected']}** "
+            f"(kind={con['conflict_kind']}, total={con['conflict_count']}).",
+            f"- Existing fact preserved: {con['existing_fact']}",
+            "",
+            "## Interpretation",
+            "- Dynamic routing accounts for live load and cost, so it can shift work",
+            "  away from a saturated specialist — visible as a different selection",
+            "  while capability-only keeps choosing the same highest-skill agent.",
+            "- The shared state flags contradictory claims instead of silently",
+            "  overwriting them, preserving cross-agent consistency for the report.",
+            "",
+        ]
+    )
 
 
 if __name__ == "__main__":

@@ -1,1 +1,1 @@
-"""MCP stdio tool servers: notes, progress, and math/code verification."""
+"""MCP stdio tool servers: notes, progress, verify, and orchestration."""

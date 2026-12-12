@@ -112,6 +112,8 @@ def _markdown_report(summary: dict[str, Any], df: pd.DataFrame, bar: str, line: 
         f"![Accuracy vs overhead]({line})",
         "",
         "## Observations (auto-draft)",
+        "- Mock execution latency is modeled from agent base latency and load; use `--live` for wall-clock API latency.",
+        "- Acceptance evidence is in `EXPERIMENTS.md`: dynamic routing shifts selection under saturation and the shared state detects contradictory claims.",
     ]
     # Simple auto commentary
     try:

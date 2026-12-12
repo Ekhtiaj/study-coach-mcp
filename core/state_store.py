@@ -147,6 +147,9 @@ class StateStore:
         for existing in state.compressed_facts:
             if self._negates(existing.lower(), fl) or self._negates(fl, existing.lower()):
                 return existing
+            # Catch "X is Y" vs "X is not Y" and known negation pairs at fact level too.
+            if self._text_contradicts(existing, fact) or self._text_contradicts(fact, existing):
+                return existing
         return None
 
     def _text_contradicts(self, fact: str, content: str) -> str | None:

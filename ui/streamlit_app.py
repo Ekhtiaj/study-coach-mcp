@@ -1,11 +1,11 @@
-"""Streamlit Demo & Routing Inspector — user-friendly guided layout.
+"""Study Coach — chat-first student workspace + research inspector.
 
-Page map
---------
-1. Top: what this app does + quick how-to
-2. Sidebar: run settings (mode, weights, mock) — always findable
-3. Main Step 1–3: pick notes → write goal → run
-4. Results tabs: Study Guide | Who was chosen | Tools & timing | Mastery
+Design goals (student perspective):
+- Ask a question in plain English; get one clear, exam-ready answer.
+- Keep asking follow-ups: the conversation (facts, topic, mastery) is retained.
+- Conversations persist to disk and can be resumed after a restart.
+- Advanced research tooling (routing, tools, conflicts) lives in its own view so
+  it never gets in the way of studying.
 """
 
 from __future__ import annotations
@@ -22,13 +22,13 @@ load_dotenv(ROOT / ".env")
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from core.conversation import ConversationStore
 from core.orchestrator import StudyCoachOrchestrator
 from core.schemas import RoutingMode
 from mcp_servers import progress_server
 
 st.set_page_config(
     page_title="Study Coach — Smart Exam Prep",
-    page_icon="📘",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -40,7 +40,7 @@ PRESETS = {
         "Prepare me for tomorrow's Dynamic Programming exam: "
         "extract key facts, teach deeply, then quiz me"
     ),
-    "Quick summary only": (
+    "Quick summary of my notes": (
         "Summarize my deadlock notes into Coffman conditions and Banker's keywords"
     ),
     "Deep explanation + math check": (
@@ -52,7 +52,7 @@ PRESETS = {
 }
 
 MODE_HELP = {
-    "dynamic": "Best for demos — picks agents using skills + cost + current load.",
+    "dynamic": "Recommended — picks agents using skills + cost + current load.",
     "capability_only": "Ignores cost/load; only skill match (ablation baseline).",
     "static_round_robin": "Cycles agents in order — ignores capability metadata.",
     "static_fixed": "Hard-coded skill→agent rules (classic static baseline).",
@@ -66,168 +66,110 @@ NOTE_LABELS = {
 }
 
 
-def list_notes() -> list[str]:
-    return sorted(p.name for p in NOTES_DIR.glob("*.md"))
-
-
+# --------------------------------------------------------------------------- #
+# Styling
+# --------------------------------------------------------------------------- #
 def _inject_styles() -> None:
     st.markdown(
         """
         <style>
-        .block-container { padding-top: 1.2rem; max-width: 1200px; }
+        .block-container { padding-top: 1.0rem; max-width: 1080px; }
         div[data-testid="stSidebar"] { background: #f4f7f5; }
         .hero-box {
             background: linear-gradient(135deg, #1f7a5c 0%, #2f9e75 45%, #3cb88a 100%);
-            border: 1px solid #176b50;
-            border-radius: 14px;
-            padding: 1.15rem 1.4rem;
-            margin-bottom: 1rem;
+            border: 1px solid #176b50; border-radius: 14px;
+            padding: 1.05rem 1.35rem; margin-bottom: 0.9rem;
             box-shadow: 0 6px 18px rgba(31, 122, 92, 0.22);
         }
         .hero-box h1 {
             font-family: "Segoe UI", "Trebuchet MS", sans-serif;
-            font-size: 1.7rem;
-            margin: 0 0 0.4rem 0;
-            color: #ffffff;
+            font-size: 1.55rem; margin: 0 0 0.35rem 0; color: #ffffff;
         }
-        .hero-box p { margin: 0; color: #e8fff5; font-size: 0.98rem; line-height: 1.45; }
-        .step-card {
-            background: linear-gradient(180deg, #e5f6ee 0%, #d4efdf 100%);
-            border: 1px solid #8fcdb0;
-            border-left: 5px solid #1f7a5c;
-            border-radius: 10px;
-            padding: 0.9rem 1rem;
-            margin-bottom: 0.75rem;
+        .hero-box p { margin: 0; color: #e8fff5; font-size: 0.96rem; line-height: 1.45; }
+        .ctx-bar {
+            background: #eef6f3; border: 1px solid #cfe0d8; border-radius: 10px;
+            padding: 0.5rem 0.8rem; margin-bottom: 0.8rem;
+            font-size: 0.85rem; color: #254840;
         }
-        .step-card strong { color: #145c45; }
-        .step-num {
-            display: inline-block;
-            background: #1f7a5c;
-            color: white;
-            font-weight: 700;
-            font-size: 0.75rem;
-            border-radius: 999px;
-            padding: 0.15rem 0.55rem;
-            margin-right: 0.4rem;
+        .ctx-pill {
+            display: inline-block; background: #ffffff; border: 1px solid #b7dfc9;
+            border-radius: 999px; padding: 0.12rem 0.55rem; margin-right: 0.4rem;
+            font-size: 0.8rem; color: #1f5c46;
         }
         .hint { color: #2f5f4c; font-size: 0.9rem; }
-        .guide-box {
-            background: #f3fbf7;
-            border: 1px solid #b7dfc9;
-            border-radius: 12px;
-            padding: 1rem 1.15rem;
-            margin-top: 0.35rem;
-        }
-        .map-chip {
-            display: inline-block;
-            background: #eef6f3;
-            border: 1px solid #cfe0d8;
-            border-radius: 8px;
-            padding: 0.25rem 0.55rem;
-            margin: 0.15rem 0.25rem 0.15rem 0;
-            font-size: 0.82rem;
-            color: #254840;
-        }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
 
-def main() -> None:
-    _inject_styles()
-    _hero()
-    note, goal, mock, mode, w_cap, w_cost, w_load = _sidebar_and_workspace()
-
-    # Results
-    state_obj = st.session_state.get("last_obj")
-    if state_obj is None:
-        _empty_state()
-        return
-
-    st.markdown("---")
-    st.markdown("### Results")
-    st.caption(
-        "Your run finished. Use the tabs below — start with **Study Guide**, "
-        "then open **Who was chosen?** to see the research routing decision."
+def list_notes() -> list[str]:
+    if not NOTES_DIR.exists():
+        return []
+    return sorted(
+        p.name
+        for p in NOTES_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in {".md", ".txt", ".pdf"}
     )
 
-    tab_guide, tab_route, tab_tools, tab_mastery = st.tabs(
-        [
-            "1 · Study Guide",
-            "2 · Who was chosen?",
-            "3 · Tools & timing",
-            "4 · Mastery progress",
-        ]
-    )
 
-    with tab_guide:
-        _tab_study_guide(state_obj)
-    with tab_route:
-        _tab_routing(state_obj)
-    with tab_tools:
-        _tab_tools(state_obj)
-    with tab_mastery:
-        _mastery_panel(show_title=False)
-
-
-def _hero() -> None:
-    st.markdown(
-        """
-        <div class="hero-box">
-          <h1>Study Coach</h1>
-          <p>
-            Ask a study goal → the system breaks it into steps → picks the best specialist agent
-            for each step → uses your notes & progress tools → returns one study guide.
-          </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    with st.expander("How do I use this page? (click to open)", expanded=True):
-        st.markdown(
-            """
-**Follow these 3 steps on every run:**
-
-1. **Choose your lecture note** (or upload one) in the main area below.
-2. **Write what you want** — pick a ready-made goal, or type your own.
-3. Click **Run Study Coach**. Results appear in tabs under the button.
-
-**Where are the advanced options?**  
-Open the **left sidebar** → *Run settings* (routing mode, score weights, Mock/Live).
-
-| Chip | Meaning |
-|------|---------|
-| Sidebar | Mode, weights, Mock vs Live API |
-| Main steps | Notes + goal + Run button |
-| Results tabs | Guide, routing, tools, mastery |
-            """
-        )
-        st.markdown(
-            '<span class="map-chip">Sidebar = settings</span>'
-            '<span class="map-chip">Main = your homework goal</span>'
-            '<span class="map-chip">Tabs = results</span>',
-            unsafe_allow_html=True,
-        )
-
-
-def _sidebar_and_workspace():
+# --------------------------------------------------------------------------- #
+# Sidebar
+# --------------------------------------------------------------------------- #
+def _sidebar(store: ConversationStore) -> dict:
+    state = st.session_state.get("state")
     with st.sidebar:
-        st.header("Run settings")
-        st.caption("These stay here so you always know where to find them.")
+        st.header("Study Coach")
+        st.caption("Settings, study material, and saved conversations.")
 
-        st.markdown("**A. Safety mode**")
+        st.markdown("### Study material")
+        notes = list_notes()
+        if not notes:
+            st.warning("No notes found in study_notes/.")
+        default_idx = 0
+        current_note = state.note_filename if state else None
+        if current_note in notes:
+            default_idx = notes.index(current_note)
+        labels = [f"{NOTE_LABELS.get(n, n)}" for n in notes]
+        choice = st.selectbox(
+            "Lecture note",
+            options=list(range(len(notes))) if notes else [],
+            index=default_idx if notes else 0,
+            format_func=lambda i: labels[i],
+            help="The agents read this note via the MCP notes tool.",
+        )
+        note = notes[choice] if notes else "dynamic_programming.md"
+
+        with st.expander("Upload your own note (.md / .txt / .pdf)"):
+            uploaded = st.file_uploader(
+                "Upload", type=["md", "txt", "pdf"], label_visibility="collapsed"
+            )
+            if uploaded is not None:
+                dest = NOTES_DIR / Path(uploaded.name).name
+                dest.write_bytes(uploaded.getvalue())
+                note = dest.name
+                st.success(f"Saved `{note}`.")
+
+        with st.expander("Preview note"):
+            path = NOTES_DIR / note
+            if path.exists() and path.suffix.lower() != ".pdf":
+                st.code(path.read_text(encoding="utf-8")[:1500], language="markdown")
+            elif path.exists():
+                st.info("PDF selected — text is extracted via the MCP notes tool when you ask.")
+            else:
+                st.info("Note file not found.")
+
+        st.markdown("### Run settings")
         mock = st.toggle(
             "Mock mode (no live API calls)",
             value=True,
             help="Keep ON for classroom demos. Turn OFF only if OpenRouter keys work.",
         )
         if mock:
-            st.success("Mock ON — safe & fast for demos.")
+            st.success("Mock ON — safe and fast.")
         else:
-            st.warning("Live mode — may hit free-tier rate limits (429).")
+            st.warning("Live mode — may hit free-tier rate limits.")
 
-        st.markdown("**B. How agents are chosen**")
         mode = st.selectbox(
             "Routing mode",
             options=[m.value for m in RoutingMode],
@@ -242,177 +184,248 @@ def _sidebar_and_workspace():
         )
         st.info(MODE_HELP.get(mode, ""))
 
-        st.markdown("**C. Score weights** (for Dynamic mode)")
-        with st.expander("Adjust w_cap / w_cost / w_load", expanded=False):
-            st.caption("Score = capability − cost − load  (higher wins)")
-            w_cap = st.slider("Capability weight (w_cap)", 0.0, 1.0, 0.60, 0.05)
-            w_cost = st.slider("Cost weight (w_cost)", 0.0, 1.0, 0.25, 0.05)
-            w_load = st.slider("Load weight (w_load)", 0.0, 1.0, 0.15, 0.05)
-            total = w_cap + w_cost + w_load
-            st.caption(f"Current sum of weights: {total:.2f} (does not need to be 1.0)")
+        with st.expander("Score weights (Dynamic mode)"):
+            st.caption("Score = capability − cost − load (higher wins)")
+            w_cap = st.slider("Capability weight", 0.0, 1.0, 0.60, 0.05)
+            w_cost = st.slider("Cost weight", 0.0, 1.0, 0.25, 0.05)
+            w_load = st.slider("Load weight", 0.0, 1.0, 0.15, 0.05)
 
-        st.markdown("---")
-        st.markdown("**Agents in this system**")
-        st.markdown(
-            """
-- **note_extractor** — reads & summarizes notes  
-- **concept_tutor** — deep explanations  
-- **quiz_tracker** — quizzes & weak topics  
-            """
-        )
+        st.markdown("### Conversations")
+        if st.button("Start a new conversation", use_container_width=True):
+            st.session_state["state"] = None
+            st.rerun()
 
-    # ---- Main workspace: numbered steps ----
-    st.markdown("### Set up your study session")
-
-    c1, c2 = st.columns(2, gap="large")
-
-    with c1:
-        st.markdown(
-            '<div class="step-card"><span class="step-num">1</span>'
-            "<strong>Pick a lecture note</strong>"
-            '<p class="hint">This is the material the agents will read via MCP tools.</p></div>',
-            unsafe_allow_html=True,
-        )
-        notes = list_notes()
-        display = [f"{NOTE_LABELS.get(n, n)}  ({n})" for n in notes]
-        choice = st.selectbox(
-            "Available notes",
-            options=list(range(len(notes))) if notes else [],
-            format_func=lambda i: display[i],
-            label_visibility="collapsed",
-        )
-        note = notes[choice] if notes else "dynamic_programming.md"
-
-        with st.expander("Upload your own note (.md / .txt)"):
-            uploaded = st.file_uploader(
-                "Upload",
-                type=["md", "txt"],
-                label_visibility="collapsed",
+        sessions = store.list_sessions()
+        if sessions:
+            ids = [s["session_id"] for s in sessions]
+            label_map = {
+                s["session_id"]: f"{s['topic']} · {s['turns']} turn(s)"
+                for s in sessions
+            }
+            pick = st.selectbox(
+                "Resume a saved conversation",
+                options=ids,
+                format_func=lambda i: label_map.get(i, i),
             )
-            if uploaded is not None:
-                dest = NOTES_DIR / Path(uploaded.name).name
-                dest.write_bytes(uploaded.getvalue())
-                note = dest.name
-                st.success(f"Saved as `{note}` — it will be used for this run.")
+            c1, c2 = st.columns(2)
+            if c1.button("Resume", use_container_width=True):
+                loaded = store.load(pick)
+                if loaded is not None:
+                    st.session_state["state"] = loaded
+                    st.rerun()
+            if c2.button("Delete", use_container_width=True):
+                store.delete(pick)
+                st.rerun()
+        else:
+            st.caption("No saved conversations yet.")
 
-        with st.expander("Preview selected note"):
-            path = NOTES_DIR / note
-            if path.exists():
-                st.code(path.read_text(encoding="utf-8")[:1800], language="markdown")
-            else:
-                st.warning("Note file not found.")
-
-    with c2:
-        st.markdown(
-            '<div class="step-card"><span class="step-num">2</span>'
-            "<strong>What do you want to study?</strong>"
-            '<p class="hint">Pick a ready-made goal, or write your own in plain English.</p></div>',
-            unsafe_allow_html=True,
-        )
-        preset_name = st.selectbox(
-            "Quick-start goals",
-            options=["Type my own…"] + list(PRESETS.keys()),
-            key="preset_choice",
-        )
-        prev_preset = st.session_state.get("_prev_preset")
-        if "goal_text" not in st.session_state:
-            st.session_state["goal_text"] = (
-                "" if preset_name == "Type my own…" else PRESETS[preset_name]
-            )
-        elif preset_name != prev_preset and preset_name != "Type my own…":
-            # Only overwrite the box when the preset dropdown actually changes
-            st.session_state["goal_text"] = PRESETS[preset_name]
-        st.session_state["_prev_preset"] = preset_name
-
-        goal = st.text_area(
-            "Your study goal",
-            key="goal_text",
-            height=130,
-            placeholder="Example: Explain knapsack DP and then quiz me on weak points…",
+        st.markdown("### Agents")
+        st.caption(
+            "- note_extractor — reads & summarizes notes\n"
+            "- concept_tutor — deep explanations\n"
+            "- quiz_tracker — quizzes & weak topics"
         )
 
+    return {
+        "note": note,
+        "mock": mock,
+        "mode": mode,
+        "w_cap": w_cap,
+        "w_cost": w_cost,
+        "w_load": w_load,
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Main
+# --------------------------------------------------------------------------- #
+def main() -> None:
+    _inject_styles()
+    store = ConversationStore()
+    settings = _sidebar(store)
+
+    state = st.session_state.get("state")
+    _hero()
+
+    if state is None:
+        _welcome(settings)
+    else:
+        _context_bar(state, settings)
+        _render_chat(state)
+
+    # Research view (only once there is data)
+    if state is not None:
+        _research_view(state)
+
+    pending = st.session_state.pop("pending", None)
+    typed = st.chat_input("Ask a study question, or a follow-up about this session…")
+    message = typed or pending
+    if message:
+        _handle_turn(message.strip(), settings, store)
+        st.rerun()
+
+
+def _hero() -> None:
     st.markdown(
-        '<div class="step-card"><span class="step-num">3</span>'
-        "<strong>Run the coach</strong>"
-        '<p class="hint">Checks settings in the sidebar, then starts decompose → route → tools → agents.</p></div>',
+        """
+        <div class="hero-box">
+          <h1>Study Coach</h1>
+          <p>
+            Ask a study question in plain English. The coach splits it into steps,
+            picks the best specialist agent for each step, uses your notes and progress
+            tools, and writes one clear study answer. Then keep asking follow-ups —
+            it remembers the whole conversation.
+          </p>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
-    meta1, meta2, meta3 = st.columns(3)
-    meta1.metric("Note", NOTE_LABELS.get(note, note))
-    meta2.metric("Routing", mode.replace("_", " "))
-    meta3.metric("API", "Mock (safe)" if mock else "Live OpenRouter")
 
-    run = st.button(
-        "Run Study Coach",
-        type="primary",
-        use_container_width=True,
-        help="Starts the full multi-agent pipeline",
-    )
-
-    if run:
-        if not (goal or "").strip():
-            st.error("Step 2 is empty — write a study goal (or pick a quick-start goal).")
-        else:
-            with st.spinner(
-                "Working… 1) split goal into steps  2) pick agents  3) call tools  4) write guide"
-            ):
-                orch = StudyCoachOrchestrator(
-                    routing_mode=mode,
-                    mock=mock,
-                    note_filename=note,
-                    w_cap=w_cap,
-                    w_cost=w_cost,
-                    w_load=w_load,
-                )
-                state = orch.run(goal.strip())
-                st.session_state["last_obj"] = state
-                st.session_state["last_state"] = state.model_dump(mode="json")
-                st.success("Done — scroll to **Results** tabs below.")
-                st.rerun()
-
-    return note, goal, mock, mode, w_cap, w_cost, w_load
-
-
-def _empty_state() -> None:
-    st.info(
-        "No results yet. Complete **Steps 1–3** above, then click **Run Study Coach**."
-    )
-    st.markdown("#### Meanwhile — your mastery history")
-    _mastery_panel(show_title=False)
-
-
-def _tab_study_guide(state_obj) -> None:
-    st.markdown("#### Your combined study guide")
+def _welcome(settings: dict) -> None:
+    st.markdown("#### Start a study session")
     st.caption(
-        "A polished exam-prep guide built from notes + tutor + quiz "
-        "(not a raw dump of agent logs)."
+        f"Using note: **{NOTE_LABELS.get(settings['note'], settings['note'])}** · "
+        f"mode: **{settings['mode'].replace('_', ' ')}** · "
+        f"{'mock (safe)' if settings['mock'] else 'live API'}"
     )
-    st.markdown('<div class="guide-box">', unsafe_allow_html=True)
-    st.markdown(state_obj.aggregated_response)
-    st.markdown("</div>", unsafe_allow_html=True)
-
-    with st.expander("Compressed memory used between agents"):
-        st.caption("Short facts shared across steps so later agents don’t re-read whole files.")
-        if state_obj.compressed_facts:
-            for f in state_obj.compressed_facts[:20]:
-                st.markdown(f"- {f}")
-        else:
-            st.write("No facts stored for this run.")
-
-    with st.expander("Raw agent outputs (advanced / debugging)"):
-        for key, content in state_obj.agent_outputs.items():
-            st.markdown(f"**{key}**")
-            st.write(content)
-            st.divider()
-
-
-
-def _tab_routing(state_obj) -> None:
-    st.markdown("#### Which agent handled each step?")
+    st.write("Pick a quick start, or just type your own question below:")
+    cols = st.columns(2)
+    for i, (label, text) in enumerate(PRESETS.items()):
+        if cols[i % 2].button(label, use_container_width=True, key=f"preset_{i}"):
+            st.session_state["pending"] = text
     st.caption(
-        "This is the research focus: capability-metadata scoring picks a specialist per subtask."
+        "Follow-ups work too: after the first answer you can say "
+        "“explain that simpler”, “give me an example”, or “quiz me on it”."
     )
+
+
+def _context_bar(state, settings: dict) -> None:
+    mode = settings["mode"].replace("_", " ")
+    api = "mock" if settings["mock"] else "live"
+    msgs = len(getattr(state, "agent_messages", []) or [])
+    st.markdown(
+        f"""
+        <div class="ctx-bar">
+          <span class="ctx-pill">Topic: {state.topic or '—'}</span>
+          <span class="ctx-pill">Turn {len(state.turns)}</span>
+          <span class="ctx-pill">Shared facts: {len(state.compressed_facts)}</span>
+          <span class="ctx-pill">Agent msgs: {msgs}</span>
+          <span class="ctx-pill">Routing: {mode}</span>
+          <span class="ctx-pill">API: {api}</span>
+          <span class="ctx-pill">Session: {state.session_id}</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "Context is kept for this session — ask follow-ups like "
+        "“explain that simpler”, “give an example”, or “quiz me on it”."
+    )
+
+
+def _render_chat(state) -> None:
+    for turn in state.turns:
+        with st.chat_message("user"):
+            st.markdown(turn.user)
+        with st.chat_message("assistant"):
+            st.markdown(turn.assistant)
+            agents = ", ".join(turn.agents) if turn.agents else "—"
+            st.caption(
+                f"Turn {turn.turn} · agents: {agents} · "
+                f"{turn.facts_carried} shared facts retained"
+            )
+    if state.turns:
+        st.markdown("##### Ask a follow-up")
+        cols = st.columns(3)
+        suggestions = (
+            "explain that simpler",
+            "give me a worked example",
+            "quiz me on that",
+        )
+        for i, text in enumerate(suggestions):
+            if cols[i].button(text, use_container_width=True, key=f"follow_{i}"):
+                st.session_state["pending"] = text
+
+
+
+def _handle_turn(message: str, settings: dict, store: ConversationStore) -> None:
+    if not message:
+        st.error("Please type a question first.")
+        return
+    state = st.session_state.get("state")
+    orch = StudyCoachOrchestrator(
+        routing_mode=settings["mode"],
+        mock=settings["mock"],
+        note_filename=settings["note"],
+        w_cap=settings["w_cap"],
+        w_cost=settings["w_cost"],
+        w_load=settings["w_load"],
+    )
+    with st.spinner("Working: split the goal → pick agents → call tools → write the answer…"):
+        try:
+            if state is None:
+                new_state = orch.run(message)
+            else:
+                new_state = orch.continue_(state, message)
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"Something went wrong: {exc}")
+            st.stop()
+    st.session_state["state"] = new_state
+    try:
+        store.save(new_state)
+    except Exception as exc:  # noqa: BLE001
+        st.warning(f"Could not save conversation: {exc}")
+
+
+# --------------------------------------------------------------------------- #
+# Research view
+# --------------------------------------------------------------------------- #
+def _research_view(state) -> None:
+    with st.expander("Research view — routing, messaging, tools, mastery", expanded=False):
+        tab_route, tab_msg, tab_tools, tab_mastery, tab_sources = st.tabs(
+            ["Routing", "Messaging", "Tools & timing", "Mastery", "Conflicts & sources"]
+        )
+        with tab_route:
+            _tab_routing(state)
+        with tab_msg:
+            _tab_messaging(state)
+        with tab_tools:
+            _tab_tools(state)
+        with tab_mastery:
+            _mastery_panel()
+        with tab_sources:
+            _tab_sources(state)
+
+
+def _tab_messaging(state) -> None:
+    st.markdown("##### Inter-agent messages")
+    st.caption("Assignments and handoffs via the MCP `collaborate_agents` tool.")
+    msgs = getattr(state, "agent_messages", []) or []
+    if msgs:
+        rows = [
+            {
+                "From": m.from_agent,
+                "To": m.to_agent,
+                "Kind": m.kind,
+                "Subtask": m.related_subtask or "—",
+                "Content": m.content[:160],
+            }
+            for m in msgs[-40:]
+        ]
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    else:
+        st.write("No inter-agent messages yet.")
+
+    waves = getattr(state, "schedule_waves", []) or []
+    if waves:
+        st.markdown("##### Dependency schedule (waves)")
+        st.write(" → ".join("[" + ", ".join(w) + "]" for w in waves))
+
+
+def _tab_routing(state) -> None:
+    st.markdown("##### Which agent handled each step?")
+    st.caption("Capability-metadata scoring picks a specialist per subtask.")
     rows = [
         {
             "Step": d.subtask_id,
@@ -422,16 +435,16 @@ def _tab_routing(state_obj) -> None:
             "Overhead (ms)": round(d.routing_overhead_ms, 3),
             "Why": d.reason,
         }
-        for d in state_obj.routing_log
+        for d in state.routing_log
     ]
     if rows:
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
     else:
-        st.write("No routing log.")
+        st.write("No routing log yet.")
 
-    st.markdown("#### Candidate scores (everyone who competed)")
-    for d in state_obj.routing_log:
-        with st.expander(f"Step `{d.subtask_id}` → winner **{d.selected_agent_id}**"):
+    st.markdown("##### Candidate scores (everyone who competed)")
+    for d in state.routing_log:
+        with st.expander(f"Step {d.subtask_id} → winner {d.selected_agent_id}"):
             cdf = pd.DataFrame(
                 [
                     {
@@ -448,62 +461,78 @@ def _tab_routing(state_obj) -> None:
             st.caption(d.reason)
 
 
-def _tab_tools(state_obj) -> None:
-    tu = state_obj.token_usage
+def _tab_tools(state) -> None:
+    tu = state.token_usage
     overhead = (
-        sum(d.routing_overhead_ms for d in state_obj.routing_log)
-        / max(1, len(state_obj.routing_log))
+        sum(d.routing_overhead_ms for d in state.routing_log) / max(1, len(state.routing_log))
     )
     exec_s = sum(
         float(t.detail.get("execution_sec", 0) or 0)
-        for t in state_obj.telemetry
+        for t in state.telemetry
         if t.stage == "agent_output"
     )
-
-    st.markdown("#### Performance snapshot")
+    st.markdown("##### Performance snapshot")
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Prompt tokens", tu.prompt_tokens)
     c2.metric("Completion tokens", tu.completion_tokens)
     c3.metric("Total tokens", tu.total_tokens)
     c4.metric("Avg routing (ms)", f"{overhead:.3f}")
-    c5.metric("Execution (s)", f"{exec_s:.3f}")
+    c5.metric("Modeled exec (s)", f"{exec_s:.3f}")
 
     m1, m2 = st.columns(2)
-    m1.metric("Context conflicts", len(state_obj.conflict_log))
-    m2.metric("API fallback used", "Yes" if state_obj.used_fallback else "No")
+    m1.metric("Context conflicts", len(state.conflict_log))
+    m2.metric("API fallback used", "Yes" if state.used_fallback else "No")
 
-    st.markdown("#### MCP tool calls")
-    st.caption("Filesystem notes, SQLite mastery, and math/code verification servers.")
-    if state_obj.tool_traces:
-        pretty = []
-        for t in state_obj.tool_traces[:20]:
-            pretty.append(
-                {
-                    "Tool": t.get("tool"),
-                    "Transport": t.get("transport"),
-                    "Result preview": str(t.get("result"))[:160],
-                }
-            )
+    st.markdown("##### MCP tool calls")
+    st.caption(
+        "Orchestration (`decompose_task`, `select_agent`, `collaborate_agents`, "
+        "`aggregate_results`) plus notes / progress / verify domain tools."
+    )
+    if state.tool_traces:
+        pretty = [
+            {
+                "Tool": t.get("tool"),
+                "Turn": t.get("turn", "—"),
+                "Transport": t.get("transport"),
+                "Result preview": str(t.get("result"))[:160],
+            }
+            for t in state.tool_traces[:40]
+        ]
         st.dataframe(pd.DataFrame(pretty), use_container_width=True, hide_index=True)
         with st.expander("Full tool JSON"):
-            st.json(state_obj.tool_traces[:12])
+            st.json(state.tool_traces[:12])
     else:
         st.write("No MCP tools were called on this run.")
 
-    if state_obj.conflict_log:
-        with st.expander("Conflict details"):
-            for c in state_obj.conflict_log:
-                st.write(f"- **{c.kind}** ({c.agent_id}): {c.detail}")
+
+def _tab_sources(state) -> None:
+    st.markdown("##### Conflicts detected across agents")
+    if state.conflict_log:
+        for c in state.conflict_log:
+            st.write(f"- **{c.kind}** ({c.agent_id}): {c.detail}")
+    else:
+        st.write("No conflicts detected — agents stayed consistent.")
+
+    st.markdown("##### Shared facts (compressed context)")
+    if state.compressed_facts:
+        for f in state.compressed_facts[:20]:
+            st.markdown(f"- {f}")
+    else:
+        st.write("No facts stored for this session.")
+
+    st.markdown("##### Provenance")
+    st.write(f"- Note file: `{state.note_filename or 'n/a'}`")
+    tools = sorted({t.get("tool") for t in state.tool_traces if t.get("tool")})
+    st.write(f"- MCP tools used: {', '.join(tools) if tools else 'none'}")
 
 
-def _mastery_panel(*, show_title: bool = True) -> None:
-    if show_title:
-        st.markdown("#### Topic mastery")
+def _mastery_panel() -> None:
+    st.markdown("##### Topic mastery")
     st.caption("Saved in SQLite (`study_progress.db`) when quiz tools run.")
     try:
         stats = progress_server.get_topic_stats()
         if not stats:
-            st.info("No mastery data yet. Run a goal that includes a quiz (e.g. full exam prep).")
+            st.info("No mastery data yet. Ask for a quiz to start tracking.")
             return
         df = pd.DataFrame(stats)
         st.dataframe(df, use_container_width=True, hide_index=True)

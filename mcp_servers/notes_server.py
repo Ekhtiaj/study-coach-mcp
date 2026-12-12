@@ -1,13 +1,12 @@
 """MCP stdio server — local study notes filesystem reader.
 
 Tools: ``list_study_notes``, ``read_study_note``, ``search_notes``.
-Enforces path-traversal protection and allows only ``.md`` / ``.txt`` / ``.pdf`` names.
+Enforces path-traversal protection and allows ``.md`` / ``.txt`` / ``.pdf``.
 """
 
 from __future__ import annotations
 
 import os
-import re
 from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
@@ -30,6 +29,26 @@ def _safe_path(filename: str) -> Path:
     return path
 
 
+def _extract_pdf_text(path: Path) -> str:
+    """Extract readable text from a PDF via pypdf."""
+    try:
+        from pypdf import PdfReader  # type: ignore
+    except ImportError as exc:  # pragma: no cover
+        raise RuntimeError(
+            "PDF support requires pypdf. Install with: pip install pypdf"
+        ) from exc
+
+    reader = PdfReader(str(path))
+    chunks: list[str] = []
+    for i, page in enumerate(reader.pages, 1):
+        text = (page.extract_text() or "").strip()
+        if text:
+            chunks.append(f"--- page {i} ---\n{text}")
+    if not chunks:
+        return f"[PDF empty] No extractable text in '{path.name}'."
+    return "\n\n".join(chunks)
+
+
 @mcp.tool()
 def list_study_notes() -> list[str]:
     """List available study note filenames under the notes directory."""
@@ -42,25 +61,30 @@ def list_study_notes() -> list[str]:
 
 @mcp.tool()
 def read_study_note(filename: str) -> str:
-    """Read a study note by filename (text extraction for .md/.txt; PDF name stub)."""
+    """Read a study note (.md/.txt as UTF-8; .pdf via pypdf extraction)."""
     path = _safe_path(filename)
     if path.suffix.lower() == ".pdf":
-        # Lightweight stub: production would plug in pypdf; keep dependency-light.
-        return f"[PDF placeholder] Binary PDF '{path.name}' — use a .md twin for text demos."
+        return _extract_pdf_text(path)
     return path.read_text(encoding="utf-8")
 
 
 @mcp.tool()
 def search_notes(query: str, max_hits: int = 8) -> list[dict]:
-    """Case-insensitive keyword search across .md/.txt notes; returns filename + snippet."""
+    """Case-insensitive keyword search across notes (including extracted PDF text)."""
     q = query.strip().lower()
     if not q or not NOTES_DIR.exists():
         return []
     hits: list[dict] = []
     for path in sorted(NOTES_DIR.iterdir()):
-        if not path.is_file() or path.suffix.lower() not in {".md", ".txt"}:
+        if not path.is_file() or path.suffix.lower() not in ALLOWED:
             continue
-        text = path.read_text(encoding="utf-8")
+        try:
+            if path.suffix.lower() == ".pdf":
+                text = _extract_pdf_text(path)
+            else:
+                text = path.read_text(encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            continue
         for i, line in enumerate(text.splitlines(), 1):
             if q in line.lower():
                 hits.append({"filename": path.name, "line": i, "snippet": line.strip()[:200]})

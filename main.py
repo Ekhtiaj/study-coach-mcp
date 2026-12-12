@@ -39,6 +39,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mock", action="store_true", help="Skip live LLM calls")
     p.add_argument("--note", default="dynamic_programming.md")
     p.add_argument("--compare-modes", action="store_true")
+    p.add_argument(
+        "--experiment",
+        action="store_true",
+        help="Run dynamic-selection and context-consistency experiments",
+    )
+    p.add_argument(
+        "--chat",
+        action="store_true",
+        help="Interactive multi-turn chat; context is retained between messages",
+    )
     p.add_argument("--json", action="store_true")
     p.add_argument(
         "--benchmark",
@@ -97,6 +107,42 @@ def print_state(state: SharedStudyState) -> None:
         )
 
 
+def _chat_loop(orch: StudyCoachOrchestrator) -> int:
+    """Interactive multi-turn chat. Context is retained for follow-up questions."""
+    console.rule("[bold]Study Coach[/] · interactive chat · type 'exit' to quit")
+    state: SharedStudyState | None = None
+    while True:
+        try:
+            msg = console.input("[bold cyan]You:[/] ").strip()
+        except (EOFError, KeyboardInterrupt):
+            console.print("")
+            break
+        if msg.lower() in {"exit", "quit", ":q"}:
+            break
+        if not msg:
+            continue
+        try:
+            if state is None:
+                state = orch.run(msg)
+            else:
+                state = orch.continue_(state, msg)
+        except Exception as exc:  # noqa: BLE001
+            console.print(f"[red]Error:[/] {exc}")
+            continue
+        console.print(
+            Panel(
+                state.aggregated_response[:4000],
+                title=f"Study Coach · turn {len(state.turns)} · {state.topic}",
+                border_style="green",
+            )
+        )
+        console.print(
+            f"[dim]Context retained · facts={len(state.compressed_facts)} · "
+            f"session={state.session_id} · ask a follow-up anytime[/]"
+        )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     mode = resolve_mode(args.mode)
@@ -116,9 +162,17 @@ def main(argv: list[str] | None = None) -> int:
         topic = tasks[0]["topic"]
         args.mock = True
 
+    if args.experiment:
+        from evaluation.experiments import main as experiment_main
+
+        return experiment_main()
+
     orch = StudyCoachOrchestrator(
         routing_mode=mode, mock=args.mock, note_filename=note
     )
+
+    if args.chat:
+        return _chat_loop(orch)
 
     if args.compare_modes:
         report = orch.compare_modes(goal, topic=topic)

@@ -1,0 +1,1084 @@
+{
+  "session_id": "fc92f91e64",
+  "goal": "Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+  "topic": "Dynamic Programming",
+  "version": 29,
+  "compressed_facts": [
+    "**Adjacency List**: space O(V+E), best for sparse graphs",
+    "**Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs",
+    "**BFS**: shortest path in unweighted graphs; queue; O(V+E)",
+    "**DFS**: connectivity, cycle detection, topological order; stack/recursion; O(V+E)",
+    "Kruskal: sort edges + Union-Find",
+    "Prim: grow tree from a vertex with priority queue",
+    "Using Dijkstra with negative weights",
+    "Forgetting visited set → infinite loops",
+    "Confusing BFS distance with weighted shortest path",
+    "Be able to define terms in one sentence",
+    "Show one worked mini-example",
+    "Name two common mistakes"
+  ],
+  "topic_mastery_cache": {
+    "Dynamic Programming": 0.0
+  },
+  "weak_topics": [
+    "Dynamic Programming"
+  ],
+  "notes_excerpt": "# Graph Algorithms — Lecture Notes\n\n## Representations\n- **Adjacency List**: space O(V+E), best for sparse graphs\n- **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs\n\n## BFS & DFS\n- **BFS**: shortest path in unweighted graphs; queue; O(V+E)\n- **DFS**: connectivity, cycle detection, topological order; stack/recursion; O(V+E)\n\n## Shortest Paths\n| Algorithm | Use when | Complexity |\n|-----------|----------|------------|\n| Dijkstra | non-negative weights | O((V+E) log V) with heap |\n| Bellman-Ford | negative edges, detect neg cycles | O(VE) |\n| Floyd-Warshall | all-pairs | O(V³) |\n\n## MST\n- Kruskal: sort edges + Union-Find\n- Prim: grow tree from a vertex with priority queue\n\n## Topological Sort\nOnly on DAGs. Kahn's algorithm (indegrees) or DFS finishing times.\n\n## Exam Pitfalls\n- Using Dijkstra with negative weights\n- Forgetting visited set → infinite loops\n- Confusing BFS distance with weighted shortest path\n",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me"
+    },
+    {
+      "role": "agent",
+      "content": "[note_extractor] ## Key facts extracted — Dynamic Programming\n\n- **Adjacency List**: space O(V+E), best for sparse graphs\n- **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs\n- **BFS**: shortest path in unweighted graphs; queue; O(V+E)\n- **DFS**: connectivity, cycle detection, topological order; stack/recursion; O(V+E)\n- Kruskal: sort edges + Union-Find\n- Prim: grow tree from a vertex with priority queue\n- Using Dijkstra with negative weights\n- Forgetting visited set → infinite loops\n\n### Exam focu"
+    },
+    {
+      "role": "agent",
+      "content": "[concept_tutor] ## Deep explanation — Dynamic Programming\n\n### Intuition\nThink of Dynamic Programming as a structured way to avoid redoing work or missing constraints. Start from the everyday meaning, then tighten into the formal definition.\n\n### Formal view\nWrite the definition, the conditions under which it applies, and the standard algorithmic / mathematical steps. Connect each step back to the exam checklist.\n\n### Worked example\n1. Restate the problem in your own words\n2. Identify the state / variables / re"
+    },
+    {
+      "role": "agent",
+      "content": "[quiz_tracker] ## Practice quiz — Dynamic Programming\n\n**Q1.** In one sentence, what is the core idea of Dynamic Programming?\n**Q2.** Give a small worked example a professor would expect.\n**Q3.** What is a common mistake students make on Dynamic Programming?\n**Q4.** How would you check your answer under time pressure?\n\n**Weak focus for drills:** Dynamic Programming\n\n### Suggested self-check answers\n- Q1: Restate the main definition for Dynamic Programming without examples.\n- Q2: Use the smallest non-trivial ex"
+    },
+    {
+      "role": "assistant",
+      "content": "# Dynamic Programming — Personalized Study Guide\n\n**Your goal:** Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me\n\n## 1. Big picture\nDynamic Programming (DP) solves problems with **overlapping subproblems** and **optimal substructure** by storing answers instead of recomputing them.\n\n## 2. Must-know facts\n- **Adjacency List**: space O(V+E), best for sparse graphs\n- **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs\n- **BFS**: shortest path in unweighted graphs; queue; O(V+E)\n- **DFS**: connectivity, cycle detection, topological order; stack/recursion; O(V+E)\n- Kruskal: sort edges + Union-Find\n- Prim: grow tree from a vertex with priority queue\n- Using Dijkstra with negative weights\n- Forgetting visited set → infinite loops\n- Confusing BFS distance with weighted shortest path\n\n## 3. Concept deep-dive\n**Intuition:** like filling a notebook of partial answers so you never re-solve the same subproblem.\n**Two styles:** top-down (memoized recursion) vs bottom-up (iterative table).\n**Exam recipe:** (1) define `dp[state]` in English (2) write the transition (3) fix base cases (4) state time/space complexity.\n**Classic patterns:** 1D DP, 0/1 knapsack, unbounded knapsack/coin change, LCS, interval DP.\n**Worked mini-example (Climbing Stairs):** `dp[i]=dp[i-1]+dp[i-2]` with `dp[1]=1`, `dp[2]=2` → O(n) time, O(1) space with two rolling variables.\n\n## 4. Practice quiz\nTry these without notes, then check the answers:\n\n**Q1.** Wh"
+    }
+  ],
+  "agent_messages": [
+    {
+      "message_id": "52120acf47c6",
+      "session_id": "fc92f91e64",
+      "from_agent": "orchestrator",
+      "to_agent": "*",
+      "kind": "broadcast",
+      "content": "Turn 1 goal: Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+      "related_subtask": "",
+      "read": true,
+      "ts": "2026-12-02T06:17:03.239125Z"
+    },
+    {
+      "message_id": "b8044c52b98b",
+      "session_id": "fc92f91e64",
+      "from_agent": "orchestrator",
+      "to_agent": "note_extractor",
+      "kind": "assignment",
+      "content": "Assigned subtask `t1_extract`: Parse/summarize notes and extract key facts on Dynamic Programming. Required skills: parsing, summarization, fact_extraction.",
+      "related_subtask": "t1_extract",
+      "read": true,
+      "ts": "2026-12-02T06:17:12.665069Z"
+    },
+    {
+      "message_id": "7e2251cdf90e",
+      "session_id": "fc92f91e64",
+      "from_agent": "note_extractor",
+      "to_agent": "*",
+      "kind": "handoff",
+      "content": "Completed `t1_extract`: ## Key facts extracted — Dynamic Programming - **Adjacency List**: space O(V+E), best for sparse graphs - **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs - **BFS**: shortest path in unweighted graphs; qu",
+      "related_subtask": "t1_extract",
+      "read": true,
+      "ts": "2026-12-02T06:17:30.938913Z"
+    },
+    {
+      "message_id": "daa0bad8441f",
+      "session_id": "fc92f91e64",
+      "from_agent": "orchestrator",
+      "to_agent": "concept_tutor",
+      "kind": "assignment",
+      "content": "Assigned subtask `t2_tutor`: Deep step-by-step explanation / error diagnosis for Dynamic Programming. Required skills: deep_reasoning, step_by_step_explanation, error_diagnosis, code_verification.",
+      "related_subtask": "t2_tutor",
+      "read": true,
+      "ts": "2026-12-02T06:17:45.138359Z"
+    },
+    {
+      "message_id": "6d4dc7c525a8",
+      "session_id": "fc92f91e64",
+      "from_agent": "concept_tutor",
+      "to_agent": "*",
+      "kind": "handoff",
+      "content": "Completed `t2_tutor`: ## Deep explanation — Dynamic Programming ### Intuition Think of Dynamic Programming as a structured way to avoid redoing work or missing constraints. Start from the everyday meaning, then tighten into the formal definit",
+      "related_subtask": "t2_tutor",
+      "read": true,
+      "ts": "2026-12-02T06:17:54.573113Z"
+    },
+    {
+      "message_id": "e57c241dacfd",
+      "session_id": "fc92f91e64",
+      "from_agent": "orchestrator",
+      "to_agent": "quiz_tracker",
+      "kind": "assignment",
+      "content": "Assigned subtask `t3_quiz`: Generate quiz and update mastery tracking for Dynamic Programming. Required skills: quiz_generation, mastery_tracking, structured_qa.",
+      "related_subtask": "t3_quiz",
+      "read": true,
+      "ts": "2026-12-02T06:18:04.074789Z"
+    },
+    {
+      "message_id": "a9a2ad0d27cd",
+      "session_id": "fc92f91e64",
+      "from_agent": "quiz_tracker",
+      "to_agent": "*",
+      "kind": "handoff",
+      "content": "Completed `t3_quiz`: ## Practice quiz — Dynamic Programming **Q1.** In one sentence, what is the core idea of Dynamic Programming? **Q2.** Give a small worked example a professor would expect. **Q3.** What is a common mistake students make o",
+      "related_subtask": "t3_quiz",
+      "read": false,
+      "ts": "2026-12-02T06:18:22.489859Z"
+    }
+  ],
+  "routing_log": [
+    {
+      "subtask_id": "t1_extract",
+      "selected_agent_id": "note_extractor",
+      "mode": "dynamic",
+      "score": 0.5378,
+      "breakdown": {
+        "capability_match": 0.9367,
+        "cost_norm": 0.0667,
+        "load_norm": 0.05,
+        "total": 0.5378,
+        "w_cap": 0.6,
+        "w_cost": 0.25,
+        "w_load": 0.15
+      },
+      "candidates": [
+        {
+          "agent_id": "note_extractor",
+          "score": 0.5378,
+          "breakdown": {
+            "capability_match": 0.9367,
+            "cost_norm": 0.0667,
+            "load_norm": 0.05,
+            "total": 0.5378,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          }
+        },
+        {
+          "agent_id": "quiz_tracker",
+          "score": 0.1167,
+          "breakdown": {
+            "capability_match": 0.3167,
+            "cost_norm": 0.2333,
+            "load_norm": 0.1,
+            "total": 0.1167,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          }
+        },
+        {
+          "agent_id": "concept_tutor",
+          "score": -0.0225,
+          "breakdown": {
+            "capability_match": 0.4167,
+            "cost_norm": 1.0,
+            "load_norm": 0.15,
+            "total": -0.0225,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          }
+        }
+      ],
+      "routing_overhead_ms": 0.19,
+      "reason": "dynamic: 0.6*cap=0.94 -0.25*cost=0.07 -0.15*load=0.05 → note_extractor (0.538)"
+    },
+    {
+      "subtask_id": "t2_tutor",
+      "selected_agent_id": "concept_tutor",
+      "mode": "dynamic",
+      "score": 0.293,
+      "breakdown": {
+        "capability_match": 0.9425,
+        "cost_norm": 1.0,
+        "load_norm": 0.15,
+        "total": 0.293,
+        "w_cap": 0.6,
+        "w_cost": 0.25,
+        "w_load": 0.15
+      },
+      "candidates": [
+        {
+          "agent_id": "note_extractor",
+          "score": 0.1288,
+          "breakdown": {
+            "capability_match": 0.275,
+            "cost_norm": 0.0667,
+            "load_norm": 0.13,
+            "total": 0.1288,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          }
+        },
+        {
+          "agent_id": "quiz_tracker",
+          "score": 0.1517,
+          "breakdown": {
+            "capability_match": 0.375,
+            "cost_norm": 0.2333,
+            "load_norm": 0.1,
+            "total": 0.1517,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          }
+        },
+        {
+          "agent_id": "concept_tutor",
+          "score": 0.293,
+          "breakdown": {
+            "capability_match": 0.9425,
+            "cost_norm": 1.0,
+            "load_norm": 0.15,
+            "total": 0.293,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          }
+        }
+      ],
+      "routing_overhead_ms": 0.171,
+      "reason": "dynamic: 0.6*cap=0.94 -0.25*cost=1.00 -0.15*load=0.15 → concept_tutor (0.293)"
+    },
+    {
+      "subtask_id": "t3_quiz",
+      "selected_agent_id": "quiz_tracker",
+      "mode": "dynamic",
+      "score": 0.4847,
+      "breakdown": {
+        "capability_match": 0.93,
+        "cost_norm": 0.2333,
+        "load_norm": 0.1,
+        "total": 0.4847,
+        "w_cap": 0.6,
+        "w_cost": 0.25,
+        "w_load": 0.15
+      },
+      "candidates": [
+        {
+          "agent_id": "note_extractor",
+          "score": 0.0838,
+          "breakdown": {
+            "capability_match": 0.2,
+            "cost_norm": 0.0667,
+            "load_norm": 0.13,
+            "total": 0.0838,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          }
+        },
+        {
+          "agent_id": "quiz_tracker",
+          "score": 0.4847,
+          "breakdown": {
+            "capability_match": 0.93,
+            "cost_norm": 0.2333,
+            "load_norm": 0.1,
+            "total": 0.4847,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          }
+        },
+        {
+          "agent_id": "concept_tutor",
+          "score": -0.0645,
+          "breakdown": {
+            "capability_match": 0.3667,
+            "cost_norm": 1.0,
+            "load_norm": 0.23,
+            "total": -0.0645,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          }
+        }
+      ],
+      "routing_overhead_ms": 0.168,
+      "reason": "dynamic: 0.6*cap=0.93 -0.25*cost=0.23 -0.15*load=0.10 → quiz_tracker (0.485)"
+    }
+  ],
+  "conflict_log": [],
+  "telemetry": [
+    {
+      "ts": "2026-12-02T06:16:57.857444Z",
+      "stage": "session_created",
+      "detail": {
+        "goal": "Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+        "topic": "Dynamic Programming"
+      }
+    },
+    {
+      "ts": "2026-12-02T06:17:03.239125Z",
+      "stage": "decomposed",
+      "detail": {
+        "turn": 1,
+        "source": "heuristic_fallback",
+        "n_subtasks": 3,
+        "followup": false,
+        "via": "mcp:decompose_task",
+        "schedule_waves": [
+          [
+            "t1_extract"
+          ],
+          [
+            "t2_tutor",
+            "t3_quiz"
+          ]
+        ]
+      }
+    },
+    {
+      "ts": "2026-12-02T06:17:12.665069Z",
+      "stage": "routed",
+      "detail": {
+        "subtask": "t1_extract",
+        "selected_agent": "note_extractor",
+        "score": 0.5378,
+        "routing_overhead_ms": 0.19,
+        "mode": "dynamic",
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.5378,
+            "breakdown": {
+              "capability_match": 0.9367,
+              "cost_norm": 0.0667,
+              "load_norm": 0.05,
+              "total": 0.5378,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.1167,
+            "breakdown": {
+              "capability_match": 0.3167,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.1167,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": -0.0225,
+            "breakdown": {
+              "capability_match": 0.4167,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": -0.0225,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ts": "2026-12-02T06:17:25.044369Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "list_study_notes",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-02T06:17:27.944262Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "read_study_note",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-02T06:17:30.935279Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "search_notes",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-02T06:17:30.935279Z",
+      "stage": "agent_output",
+      "detail": {
+        "key": "t1:note_extractor:t1_extract",
+        "execution_sec": 0.554,
+        "tokens": {
+          "prompt_tokens": 831,
+          "completion_tokens": 150,
+          "total_tokens": 981
+        }
+      }
+    },
+    {
+      "ts": "2026-12-02T06:17:45.138359Z",
+      "stage": "routed",
+      "detail": {
+        "subtask": "t2_tutor",
+        "selected_agent": "concept_tutor",
+        "score": 0.293,
+        "routing_overhead_ms": 0.171,
+        "mode": "dynamic",
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.1288,
+            "breakdown": {
+              "capability_match": 0.275,
+              "cost_norm": 0.0667,
+              "load_norm": 0.13,
+              "total": 0.1288,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.1517,
+            "breakdown": {
+              "capability_match": 0.375,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.1517,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": 0.293,
+            "breakdown": {
+              "capability_match": 0.9425,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": 0.293,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ts": "2026-12-02T06:17:54.571094Z",
+      "stage": "agent_output",
+      "detail": {
+        "key": "t1:concept_tutor:t2_tutor",
+        "execution_sec": 2.196,
+        "tokens": {
+          "prompt_tokens": 776,
+          "completion_tokens": 180,
+          "total_tokens": 957
+        }
+      }
+    },
+    {
+      "ts": "2026-12-02T06:18:04.074789Z",
+      "stage": "routed",
+      "detail": {
+        "subtask": "t3_quiz",
+        "selected_agent": "quiz_tracker",
+        "score": 0.4847,
+        "routing_overhead_ms": 0.168,
+        "mode": "dynamic",
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.0838,
+            "breakdown": {
+              "capability_match": 0.2,
+              "cost_norm": 0.0667,
+              "load_norm": 0.13,
+              "total": 0.0838,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.4847,
+            "breakdown": {
+              "capability_match": 0.93,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.4847,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": -0.0645,
+            "breakdown": {
+              "capability_match": 0.3667,
+              "cost_norm": 1.0,
+              "load_norm": 0.23,
+              "total": -0.0645,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ts": "2026-12-02T06:18:16.570069Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "get_weak_topics",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-02T06:18:19.541369Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "record_quiz_result",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-02T06:18:22.489859Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "get_topic_stats",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-02T06:18:22.489859Z",
+      "stage": "agent_output",
+      "detail": {
+        "key": "t1:quiz_tracker:t3_quiz",
+        "execution_sec": 0.926,
+        "tokens": {
+          "prompt_tokens": 835,
+          "completion_tokens": 159,
+          "total_tokens": 994
+        }
+      }
+    }
+  ],
+  "agent_outputs": {
+    "t1:note_extractor:t1_extract": "## Key facts extracted — Dynamic Programming\n\n- **Adjacency List**: space O(V+E), best for sparse graphs\n- **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs\n- **BFS**: shortest path in unweighted graphs; queue; O(V+E)\n- **DFS**: connectivity, cycle detection, topological order; stack/recursion; O(V+E)\n- Kruskal: sort edges + Union-Find\n- Prim: grow tree from a vertex with priority queue\n- Using Dijkstra with negative weights\n- Forgetting visited set → infinite loops\n\n### Exam focus\n- Be able to define terms in one sentence\n- Show one worked mini-example\n- Name two common mistakes\n",
+    "t1:concept_tutor:t2_tutor": "## Deep explanation — Dynamic Programming\n\n### Intuition\nThink of Dynamic Programming as a structured way to avoid redoing work or missing constraints. Start from the everyday meaning, then tighten into the formal definition.\n\n### Formal view\nWrite the definition, the conditions under which it applies, and the standard algorithmic / mathematical steps. Connect each step back to the exam checklist.\n\n### Worked example\n1. Restate the problem in your own words\n2. Identify the state / variables / resources involved\n3. Apply the method from your notes\n4. Verify with a tiny edge case\n\n### Pitfalls\n- Mixing up related but different terms\n- Skipping base cases / preconditions\n- Using an algorithm outside its assumptions\n",
+    "t1:quiz_tracker:t3_quiz": "## Practice quiz — Dynamic Programming\n\n**Q1.** In one sentence, what is the core idea of Dynamic Programming?\n**Q2.** Give a small worked example a professor would expect.\n**Q3.** What is a common mistake students make on Dynamic Programming?\n**Q4.** How would you check your answer under time pressure?\n\n**Weak focus for drills:** Dynamic Programming\n\n### Suggested self-check answers\n- Q1: Restate the main definition for Dynamic Programming without examples.\n- Q2: Use the smallest non-trivial example from your notes.\n- Q3: Usually a violated assumption or wrong state/setup.\n- Q4: Re-derive from definitions; check edge/base cases.\n"
+  },
+  "tool_traces": [
+    {
+      "tool": "decompose_task",
+      "turn": 1,
+      "result": {
+        "n": 3
+      }
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "bbd162670349",
+          "session_id": "fc92f91e64",
+          "from_agent": "orchestrator",
+          "to_agent": "*",
+          "kind": "broadcast",
+          "content": "Turn 1 goal: Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+          "related_subtask": "",
+          "read": false,
+          "ts": "2026-12-02T06:17:07.608922Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "select_agent",
+      "transport": "stdio",
+      "result": {
+        "subtask_id": "t1_extract",
+        "selected_agent_id": "note_extractor",
+        "mode": "dynamic",
+        "score": 0.5378,
+        "breakdown": {
+          "capability_match": 0.9367,
+          "cost_norm": 0.0667,
+          "load_norm": 0.05,
+          "total": 0.5378,
+          "w_cap": 0.6,
+          "w_cost": 0.25,
+          "w_load": 0.15
+        },
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.5378,
+            "breakdown": {
+              "capability_match": 0.9367,
+              "cost_norm": 0.0667,
+              "load_norm": 0.05,
+              "total": 0.5378,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.1167,
+            "breakdown": {
+              "capability_match": 0.3167,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.1167,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": -0.0225,
+            "breakdown": {
+              "capability_match": 0.4167,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": -0.0225,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          }
+        ],
+        "routing_overhead_ms": 0.19,
+        "reason": "dynamic: 0.6*cap=0.94 -0.25*cost=0.07 -0.15*load=0.05 → note_extractor (0.538)"
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "d89091c76e78",
+          "session_id": "fc92f91e64",
+          "from_agent": "orchestrator",
+          "to_agent": "note_extractor",
+          "kind": "assignment",
+          "content": "Assigned subtask `t1_extract`: Parse/summarize notes and extract key facts on Dynamic Programming. Required skills: parsing, summarization, fact_extraction.",
+          "related_subtask": "t1_extract",
+          "read": false,
+          "ts": "2026-12-02T06:17:17.069497Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "read_inbox",
+        "agent": "note_extractor",
+        "messages": []
+      },
+      "turn": 1
+    },
+    {
+      "tool": "list_study_notes",
+      "transport": "stdio",
+      "result": "dynamic_programming.md\ngraph_algorithms.md\noperating_systems_deadlocks.md\nprobability_bayes_theorem.md",
+      "turn": 1
+    },
+    {
+      "tool": "read_study_note",
+      "transport": "stdio",
+      "result": "# Graph Algorithms — Lecture Notes\n\n## Representations\n- **Adjacency List**: space O(V+E), best for sparse graphs\n- **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs\n\n## BFS & DFS\n- **BFS**: shortest path in unweighted graphs; queue; O(V+E)\n- **DFS**: connectivity, cycle detection, topological order; stack/recursion; O(V+E)\n\n## Shortest Paths\n| Algorithm | Use when | Complexity |\n|-----------|----------|------------|\n| Dijkstra | non-negative weights | O((V+E) log V) with heap |\n| Bellman-Ford | negative edges, detect neg cycles | O(VE) |\n| Floyd-Warshall | all-pairs | O(V³) |\n\n## MST\n- Kruskal: sort edges + Union-Find\n- Prim: grow tree from a vertex with priority queue\n\n## Topological Sort\nOnly on DAGs. Kahn's algorithm (indegrees) or DFS finishing times.\n\n## Exam Pitfalls\n- Using Dijkstra with negative weights\n- Forgetting visited set → infinite loops\n- Confusing BFS distance with weighted shortest path\n",
+      "turn": 1
+    },
+    {
+      "tool": "search_notes",
+      "transport": "stdio",
+      "result": "{\n  \"filename\": \"dynamic_programming.md\",\n  \"line\": 1,\n  \"snippet\": \"# Dynamic Programming — Lecture Notes\"\n}\n{\n  \"filename\": \"dynamic_programming.md\",\n  \"line\": 4,\n  \"snippet\": \"Dynamic Programming (DP) solves overlapping subproblems by storing intermediate\"\n}",
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "bc2eb46b7325",
+          "session_id": "fc92f91e64",
+          "from_agent": "note_extractor",
+          "to_agent": "*",
+          "kind": "handoff",
+          "content": "Completed `t1_extract`: ## Key facts extracted — Dynamic Programming - **Adjacency List**: space O(V+E), best for sparse graphs - **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs - **BFS**: shortest path in unweighted graphs; qu",
+          "related_subtask": "t1_extract",
+          "read": false,
+          "ts": "2026-12-02T06:17:35.273601Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "share_fact",
+        "facts": [
+          "Name two common mistakes"
+        ],
+        "conflicts": 0
+      },
+      "turn": 1
+    },
+    {
+      "tool": "select_agent",
+      "transport": "stdio",
+      "result": {
+        "subtask_id": "t2_tutor",
+        "selected_agent_id": "concept_tutor",
+        "mode": "dynamic",
+        "score": 0.293,
+        "breakdown": {
+          "capability_match": 0.9425,
+          "cost_norm": 1.0,
+          "load_norm": 0.15,
+          "total": 0.293,
+          "w_cap": 0.6,
+          "w_cost": 0.25,
+          "w_load": 0.15
+        },
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.1288,
+            "breakdown": {
+              "capability_match": 0.275,
+              "cost_norm": 0.0667,
+              "load_norm": 0.13,
+              "total": 0.1288,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.1517,
+            "breakdown": {
+              "capability_match": 0.375,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.1517,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": 0.293,
+            "breakdown": {
+              "capability_match": 0.9425,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": 0.293,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          }
+        ],
+        "routing_overhead_ms": 0.171,
+        "reason": "dynamic: 0.6*cap=0.94 -0.25*cost=1.00 -0.15*load=0.15 → concept_tutor (0.293)"
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "9d2f7d6dd0cd",
+          "session_id": "fc92f91e64",
+          "from_agent": "orchestrator",
+          "to_agent": "concept_tutor",
+          "kind": "assignment",
+          "content": "Assigned subtask `t2_tutor`: Deep step-by-step explanation / error diagnosis for Dynamic Programming. Required skills: deep_reasoning, step_by_step_explanation, error_diagnosis, code_verification.",
+          "related_subtask": "t2_tutor",
+          "read": false,
+          "ts": "2026-12-02T06:17:49.512001Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "read_inbox",
+        "agent": "concept_tutor",
+        "messages": []
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "a21293a5a71e",
+          "session_id": "fc92f91e64",
+          "from_agent": "concept_tutor",
+          "to_agent": "*",
+          "kind": "handoff",
+          "content": "Completed `t2_tutor`: ## Deep explanation — Dynamic Programming ### Intuition Think of Dynamic Programming as a structured way to avoid redoing work or missing constraints. Start from the everyday meaning, then tighten into the formal definit",
+          "related_subtask": "t2_tutor",
+          "read": false,
+          "ts": "2026-12-02T06:17:58.905556Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "select_agent",
+      "transport": "stdio",
+      "result": {
+        "subtask_id": "t3_quiz",
+        "selected_agent_id": "quiz_tracker",
+        "mode": "dynamic",
+        "score": 0.4847,
+        "breakdown": {
+          "capability_match": 0.93,
+          "cost_norm": 0.2333,
+          "load_norm": 0.1,
+          "total": 0.4847,
+          "w_cap": 0.6,
+          "w_cost": 0.25,
+          "w_load": 0.15
+        },
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.0838,
+            "breakdown": {
+              "capability_match": 0.2,
+              "cost_norm": 0.0667,
+              "load_norm": 0.13,
+              "total": 0.0838,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.4847,
+            "breakdown": {
+              "capability_match": 0.93,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.4847,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": -0.0645,
+            "breakdown": {
+              "capability_match": 0.3667,
+              "cost_norm": 1.0,
+              "load_norm": 0.23,
+              "total": -0.0645,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            }
+          }
+        ],
+        "routing_overhead_ms": 0.168,
+        "reason": "dynamic: 0.6*cap=0.93 -0.25*cost=0.23 -0.15*load=0.10 → quiz_tracker (0.485)"
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "acdb571be717",
+          "session_id": "fc92f91e64",
+          "from_agent": "orchestrator",
+          "to_agent": "quiz_tracker",
+          "kind": "assignment",
+          "content": "Assigned subtask `t3_quiz`: Generate quiz and update mastery tracking for Dynamic Programming. Required skills: quiz_generation, mastery_tracking, structured_qa.",
+          "related_subtask": "t3_quiz",
+          "read": false,
+          "ts": "2026-12-02T06:18:08.394332Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "read_inbox",
+        "agent": "quiz_tracker",
+        "messages": []
+      },
+      "turn": 1
+    },
+    {
+      "tool": "get_weak_topics",
+      "transport": "stdio",
+      "result": "{\n  \"topic\": \"Dynamic Programming\",\n  \"attempts\": 56,\n  \"correct_count\": 0,\n  \"accuracy\": 0.0,\n  \"weakness_notes\": \"Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases\"\n}\n{\n  \"topic\": \"Graph Algorithms\",\n  \"attempts\": 38,\n  \"correct_count\": 0,\n  \"accuracy\": 0.0,\n  \"weakness_notes\": \"formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases\"\n}\n{\n  \"topic\": \"Bayes Theorem\",\n  \"attempts\": 21,\n  \"correct_count\": 0,\n  \"accuracy\": 0.0,\n  \"weakness_notes\": \"formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases\"\n}\n{\n  \"topic\": \"Operating Systems Deadlocks\",\n  \"attempts\": 25,\n  \"correct_count\": 0,\n  \"accuracy\": 0.0,\n  \"weakness_notes\": \"formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases\"\n}",
+      "turn": 1
+    },
+    {
+      "tool": "record_quiz_result",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "topic": "Dynamic Programming",
+        "attempts": 57,
+        "correct_count": 0,
+        "accuracy": 0.0,
+        "weakness_notes": "Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases"
+      },
+      "turn": 1
+    },
+    {
+      "tool": "get_topic_stats",
+      "transport": "stdio",
+      "result": {
+        "topic": "Dynamic Programming",
+        "attempts": 57,
+        "correct_count": 0,
+        "accuracy": 0.0,
+        "weakness_notes": "Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases"
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "e9dd9ee67501",
+          "session_id": "fc92f91e64",
+          "from_agent": "quiz_tracker",
+          "to_agent": "*",
+          "kind": "handoff",
+          "content": "Completed `t3_quiz`: ## Practice quiz — Dynamic Programming **Q1.** In one sentence, what is the core idea of Dynamic Programming? **Q2.** Give a small worked example a professor would expect. **Q3.** What is a common mistake students make o",
+          "related_subtask": "t3_quiz",
+          "read": false,
+          "ts": "2026-12-02T06:18:26.702200Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "aggregate_results",
+      "transport": "stdio",
+      "result": {
+        "kind": "study_guide",
+        "answer": "# Dynamic Programming — Personalized Study Guide\n\n**Your goal:** Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me\n\n## 1. Big picture\nDynamic Programming (DP) solves problems with **overlapping subproblems** and **optimal substructure** by storing answers instead of recomputing them.\n\n## 2. Must-know facts\n- **Adjacency List**: space O(V+E), best for sparse graphs\n- **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs\n- **BFS**: shortest path in unweighted graphs; queue; O(V+E)\n- **DFS**: connectivity, cycle detection, topological order; stack/recursion; O(V+E)\n- Kruskal: sort edges + Union-Find\n- Prim: grow tree from a vertex with priority queue\n- Using Dijkstra with negative weights\n- Forgetting visited set → infinite loops\n- Confusing BFS distance with weighted shortest path\n\n## 3. Concept deep-dive\n**Intuition:** like filling a notebook of partial answers so you never re-solve the same subproblem.\n**Two styles:** top-down (memoized recursion) vs bottom-up (iterative table).\n**Exam recipe:** (1) define `dp[state]` in English (2) write the transition (3) fix base cases (4) state time/space complexity.\n**Classic patterns:** 1D DP, 0/1 knapsack, unbounded knapsack/coin change, LCS, interval DP.\n**Worked mini-example (Climbing Stairs):** `dp[i]=dp[i-1]+dp[i-2]` with `dp[1]=1`, `dp[2]=2` → O(n) time, O(1) space with two rolling variables.\n\n## 4. Practice quiz\nTry these without notes, then check the answers:\n\n**Q1.** When should you prefer DP over plain recursion?\n*Answer:* When subproblems overlap and reappear often.\n\n**Q2.** Write the climbing-stairs recurrence.\n*Answer:* dp[i]=dp[i-1]+dp[i-2], dp[1]=1, dp[2]=2.\n\n**Q3.** Name one common DP pitfall.\n*Answer:* Wrong state definition → unusable transitions / missing base cases.\n\n**Q4.** Memoization vs tabulation?\n*Answer:* Memoization = recursion+cache; tabulation = iterative fill.\n\n**Weak focus for drills:** Dynamic Programming\n\n## 5. Focus next (weak spots)\nDynamic Programming\n\n### Mastery snapshot\n- **Dynamic Programming:** 0% accuracy\n\n## 6. Exam checklist\n- [ ] State definition in plain English\n- [ ] Transition / recurrence\n- [ ] Base cases\n- [ ] Time & space complexity\n- [ ] Space optimization (rolling array) if asked\n\n_Sources: note `graph_algorithms.md` · MCP tools: `decompose_task`, `collaborate_agents`, `select_agent`, `list_study_notes`, `read_study_note`, `search_notes`, `get_weak_topics`, `record_quiz_result`, `get_topic_stats` · shared facts: 12_\n\n---\n*Generated by Study Coach · session `fc92f91e64` · mock mode*",
+        "session_id": "fc92f91e64",
+        "topic": "Dynamic Programming",
+        "facts_used": 12,
+        "agents_contributed": [
+          "concept_tutor",
+          "note_extractor",
+          "quiz_tracker"
+        ]
+      },
+      "turn": 1
+    }
+  ],
+  "token_usage": {
+    "prompt_tokens": 2442,
+    "completion_tokens": 489,
+    "total_tokens": 2932
+  },
+  "mock": true,
+  "used_fallback": false,
+  "aggregated_response": "# Dynamic Programming — Personalized Study Guide\n\n**Your goal:** Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me\n\n## 1. Big picture\nDynamic Programming (DP) solves problems with **overlapping subproblems** and **optimal substructure** by storing answers instead of recomputing them.\n\n## 2. Must-know facts\n- **Adjacency List**: space O(V+E), best for sparse graphs\n- **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs\n- **BFS**: shortest path in unweighted graphs; queue; O(V+E)\n- **DFS**: connectivity, cycle detection, topological order; stack/recursion; O(V+E)\n- Kruskal: sort edges + Union-Find\n- Prim: grow tree from a vertex with priority queue\n- Using Dijkstra with negative weights\n- Forgetting visited set → infinite loops\n- Confusing BFS distance with weighted shortest path\n\n## 3. Concept deep-dive\n**Intuition:** like filling a notebook of partial answers so you never re-solve the same subproblem.\n**Two styles:** top-down (memoized recursion) vs bottom-up (iterative table).\n**Exam recipe:** (1) define `dp[state]` in English (2) write the transition (3) fix base cases (4) state time/space complexity.\n**Classic patterns:** 1D DP, 0/1 knapsack, unbounded knapsack/coin change, LCS, interval DP.\n**Worked mini-example (Climbing Stairs):** `dp[i]=dp[i-1]+dp[i-2]` with `dp[1]=1`, `dp[2]=2` → O(n) time, O(1) space with two rolling variables.\n\n## 4. Practice quiz\nTry these without notes, then check the answers:\n\n**Q1.** When should you prefer DP over plain recursion?\n*Answer:* When subproblems overlap and reappear often.\n\n**Q2.** Write the climbing-stairs recurrence.\n*Answer:* dp[i]=dp[i-1]+dp[i-2], dp[1]=1, dp[2]=2.\n\n**Q3.** Name one common DP pitfall.\n*Answer:* Wrong state definition → unusable transitions / missing base cases.\n\n**Q4.** Memoization vs tabulation?\n*Answer:* Memoization = recursion+cache; tabulation = iterative fill.\n\n**Weak focus for drills:** Dynamic Programming\n\n## 5. Focus next (weak spots)\nDynamic Programming\n\n### Mastery snapshot\n- **Dynamic Programming:** 0% accuracy\n\n## 6. Exam checklist\n- [ ] State definition in plain English\n- [ ] Transition / recurrence\n- [ ] Base cases\n- [ ] Time & space complexity\n- [ ] Space optimization (rolling array) if asked\n\n_Sources: note `graph_algorithms.md` · MCP tools: `decompose_task`, `collaborate_agents`, `select_agent`, `list_study_notes`, `read_study_note`, `search_notes`, `get_weak_topics`, `record_quiz_result`, `get_topic_stats` · shared facts: 12_\n\n---\n*Generated by Study Coach · session `fc92f91e64` · mock mode*",
+  "schedule_waves": [
+    [
+      "t1_extract"
+    ],
+    [
+      "t2_tutor",
+      "t3_quiz"
+    ]
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "user": "Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+      "assistant": "# Dynamic Programming — Personalized Study Guide\n\n**Your goal:** Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me\n\n## 1. Big picture\nDynamic Programming (DP) solves problems with **overlapping subproblems** and **optimal substructure** by storing answers instead of recomputing them.\n\n## 2. Must-know facts\n- **Adjacency List**: space O(V+E), best for sparse graphs\n- **Adjacency Matrix**: space O(V²), O(1) edge query, dense graphs\n- **BFS**: shortest path in unweighted graphs; queue; O(V+E)\n- **DFS**: connectivity, cycle detection, topological order; stack/recursion; O(V+E)\n- Kruskal: sort edges + Union-Find\n- Prim: grow tree from a vertex with priority queue\n- Using Dijkstra with negative weights\n- Forgetting visited set → infinite loops\n- Confusing BFS distance with weighted shortest path\n\n## 3. Concept deep-dive\n**Intuition:** like filling a notebook of partial answers so you never re-solve the same subproblem.\n**Two styles:** top-down (memoized recursion) vs bottom-up (iterative table).\n**Exam recipe:** (1) define `dp[state]` in English (2) write the transition (3) fix base cases (4) state time/space complexity.\n**Classic patterns:** 1D DP, 0/1 knapsack, unbounded knapsack/coin change, LCS, interval DP.\n**Worked mini-example (Climbing Stairs):** `dp[i]=dp[i-1]+dp[i-2]` with `dp[1]=1`, `dp[2]=2` → O(n) time, O(1) space with two rolling variables.\n\n## 4. Practice quiz\nTry these without notes, then check the answers:\n\n**Q1.** When should you prefer DP over plain recursion?\n*Answer:* When subproblems overlap and reappear often.\n\n**Q2.** Write the climbing-stairs recurrence.\n*Answer:* dp[i]=dp[i-1]+dp[i-2], dp[1]=1, dp[2]=2.\n\n**Q3.** Name one common DP pitfall.\n*Answer:* Wrong state definition → unusable transitions / missing base cases.\n\n**Q4.** Memoization vs tabulation?\n*Answer:* Memoization = recursion+cache; tabulation = iterative fill.\n\n**Weak focus for drills:** Dynamic Programming\n\n## 5. Focus next (weak spots)\nDynamic Programming\n\n### Mastery snapshot\n- **Dynamic Programming:** 0% accuracy\n\n## 6. Exam checklist\n- [ ] State definition in plain English\n- [ ] Transition / recurrence\n- [ ] Base cases\n- [ ] Time & space complexity\n- [ ] Space optimization (rolling array) if asked\n\n_Sources: note `graph_algorithms.md` · MCP tools: `decompose_task`, `collaborate_agents`, `select_agent`, `list_study_notes`, `read_study_note`, `search_notes`, `get_weak_topics`, `record_quiz_result`, `get_topic_stats` · shared facts: 12_\n\n---\n*Generated by Study Coach · session `fc92f91e64` · mock mode*",
+      "topic": "Dynamic Programming",
+      "agents": [
+        "note_extractor",
+        "concept_tutor",
+        "quiz_tracker"
+      ],
+      "subtasks": [
+        "t1_extract",
+        "t2_tutor",
+        "t3_quiz"
+      ],
+      "facts_carried": 12,
+      "ts": "2026-12-02T06:18:31.459800Z"
+    }
+  ],
+  "turn_index": 1,
+  "note_filename": "graph_algorithms.md"
+}
