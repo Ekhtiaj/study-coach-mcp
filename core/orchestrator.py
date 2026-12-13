@@ -227,8 +227,8 @@ class StudyCoachOrchestrator:
         self.store.record_routing(state, decision)
 
         agent = self.registry.get(decision.selected_agent_id)
-        load_delta = self._load_delta
-        agent.bump_load(load_delta)
+        # Reserve only what fits under max_capacity; release exactly that amount.
+        reserved = agent.reserve_load(self._load_delta)
         try:
             await self._mcp_collaborate(
                 state,
@@ -290,8 +290,8 @@ class StudyCoachOrchestrator:
                 )
             return agent.agent_id, subtask.id
         finally:
-            # Release the same reserved workload after success, failure, or exception.
-            agent.release_load(load_delta)
+            # Release exactly what was reserved (success, failure, or exception).
+            agent.release_load(reserved)
 
     def compare_modes(self, goal: str, topic: str | None = None) -> dict[str, Any]:
         plan = self.decomposer.decompose(goal, topic_hint=topic)

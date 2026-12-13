@@ -47,12 +47,26 @@ class AgentProfile(BaseModel):
         return min(1.0, self.current_load / max(self.max_capacity, 1e-6))
 
     def bump_load(self, delta: float = 0.15) -> None:
-        """Increase in-flight workload (clamped to max_capacity)."""
-        self.current_load = round(min(self.max_capacity, self.current_load + delta), 6)
+        """Increase in-flight workload (clamped to max_capacity). Prefer reserve_load()."""
+        self.reserve_load(delta)
+
+    def reserve_load(self, delta: float = 0.15) -> float:
+        """Reserve up to ``delta`` without exceeding max_capacity.
+
+        Returns the amount actually reserved (may be less than ``delta`` when
+        near capacity, or 0.0 when already at max). Callers must release exactly
+        this returned amount in a finally block.
+        """
+        if delta <= 0:
+            return 0.0
+        room = max(0.0, self.max_capacity - self.current_load)
+        reserved = min(float(delta), room)
+        self.current_load = round(self.current_load + reserved, 6)
+        return reserved
 
     def release_load(self, delta: float = 0.15) -> None:
-        """Release the same workload delta previously reserved for a task."""
-        self.current_load = round(max(0.0, self.current_load - delta), 6)
+        """Release previously reserved workload (never below 0)."""
+        self.current_load = round(max(0.0, self.current_load - max(0.0, float(delta))), 6)
 
 
 class Subtask(BaseModel):
@@ -202,8 +216,9 @@ class AgentResult(BaseModel):
 
 
 class MetricBundle(BaseModel):
-    task_completion_rate: float = 0.0
-    selection_accuracy: float = 0.0  # = selection_suitability (%); kept for plot/CSV compat
+    pipeline_success_rate: float = 0.0
+    task_completion_rate: float = 0.0  # automated proxy rate (%); not semantic GT
+    selection_accuracy: float = 0.0  # = selection_suitability (%); plot/CSV compat
     selection_suitability: float = 0.0
     capability_fallback_rate: float = 0.0
     scheduling_overhead_ms: float = 0.0
@@ -212,7 +227,7 @@ class MetricBundle(BaseModel):
     total_tokens: int = 0
     execution_latency_sec: float = 0.0
     context_conflict_rate: float = 0.0
-    estimated_api_cost: float = 0.0
+    estimated_api_cost: float | None = None  # None = unavailable / not attributable
 
 
 StudyState = SharedStudyState

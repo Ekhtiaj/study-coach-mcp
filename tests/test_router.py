@@ -205,6 +205,49 @@ class TestDynamicSelection(unittest.TestCase):
         )
         self.assertEqual(d.selected_agent_id, "quiz_tracker")
 
+    def test_round_robin_skips_unavailable(self) -> None:
+        profiles = build_default_profiles()
+        reg = AgentRegistry(profiles)
+        reg.set_available("quiz_tracker", False)
+        router = CapabilityRouter(reg)
+        selected = []
+        for i in range(4):
+            d = router.route(
+                Subtask(id=f"t{i}", description="", required_skills=["parsing"]),
+                mode=RoutingMode.STATIC_ROUND_ROBIN,
+                subtask_index=i,
+            )
+            selected.append(d.selected_agent_id)
+            quiz = next(c for c in d.candidates if c.agent_id == "quiz_tracker")
+            self.assertFalse(quiz.eligible)
+            self.assertEqual(quiz.exclusion_reason, "unavailable")
+        self.assertNotIn("quiz_tracker", selected)
+        self.assertEqual(set(selected), {"note_extractor", "concept_tutor"})
+
+    def test_static_fixed_fallback_when_mapped_unavailable(self) -> None:
+        reg = AgentRegistry(build_default_profiles())
+        reg.set_available("quiz_tracker", False)
+        router = CapabilityRouter(reg)
+        d = router.route(
+            Subtask(id="t1", description="", required_skills=["quiz_generation"]),
+            mode=RoutingMode.STATIC_FIXED,
+        )
+        self.assertNotEqual(d.selected_agent_id, "quiz_tracker")
+        self.assertIn("static_fixed_fallback", d.reason)
+        self.assertIn("unavailable", d.reason)
+        quiz = next(c for c in d.candidates if c.agent_id == "quiz_tracker")
+        self.assertFalse(quiz.eligible)
+
+    def test_all_unavailable_raises_for_each_mode(self) -> None:
+        reg = AgentRegistry(build_default_profiles())
+        for a in reg.all():
+            a.available = False
+        router = CapabilityRouter(reg)
+        st = Subtask(id="t1", description="", required_skills=["parsing"])
+        for mode in RoutingMode:
+            with self.assertRaises(ValueError):
+                router.route(st, mode=mode, subtask_index=0)
+
     def test_score_breakdown_present(self) -> None:
         reg = AgentRegistry(build_default_profiles())
         router = CapabilityRouter(reg)
@@ -232,10 +275,46 @@ class TestLoadLifecycle(unittest.TestCase):
     def test_bump_and_release_symmetric(self) -> None:
         agent = _agent("a", skills={"parsing": 0.9}, load=0.20)
         delta = 0.18
-        agent.bump_load(delta)
+        reserved = agent.reserve_load(delta)
+        self.assertAlmostEqual(reserved, 0.18)
         self.assertAlmostEqual(agent.current_load, 0.38)
-        agent.release_load(delta)
+        agent.release_load(reserved)
         self.assertAlmostEqual(agent.current_load, 0.20)
+
+    def test_near_capacity_reserves_only_remaining_room(self) -> None:
+        agent = _agent("a", skills={"parsing": 0.9}, load=0.95)
+        reserved = agent.reserve_load(0.18)
+        self.assertAlmostEqual(reserved, 0.05)
+        self.assertAlmostEqual(agent.current_load, 1.0)
+        agent.release_load(reserved)
+        self.assertAlmostEqual(agent.current_load, 0.95)
+
+    def test_at_capacity_reserves_zero(self) -> None:
+        agent = _agent("a", skills={"parsing": 0.9}, load=1.0)
+        reserved = agent.reserve_load(0.18)
+        self.assertEqual(reserved, 0.0)
+        self.assertAlmostEqual(agent.current_load, 1.0)
+        agent.release_load(reserved)
+        self.assertAlmostEqual(agent.current_load, 1.0)
+
+    def test_release_after_exception_restores_load(self) -> None:
+        agent = _agent("a", skills={"parsing": 0.9}, load=0.95)
+        before = agent.current_load
+        reserved = agent.reserve_load(0.18)
+        try:
+            raise RuntimeError("simulated execution failure")
+        except RuntimeError:
+            pass
+        finally:
+            agent.release_load(reserved)
+        self.assertAlmostEqual(agent.current_load, before)
+
+    def test_sequential_tasks_do_not_accumulate_load(self) -> None:
+        agent = _agent("a", skills={"parsing": 0.9}, load=0.10)
+        for _ in range(5):
+            reserved = agent.reserve_load(0.18)
+            agent.release_load(reserved)
+        self.assertAlmostEqual(agent.current_load, 0.10)
 
 
 if __name__ == "__main__":

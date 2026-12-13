@@ -1,8 +1,13 @@
 """Stdio MCP client bridge across notes / progress / verify / orchestration.
 
-Set ``MCP_FORCE_INPROC=1`` to call the same MCP tool functions in-process (no
-subprocess spawn). This keeps tool behaviour identical while making large
-batch ablations fast and deterministic; the interactive app still uses stdio.
+Transport modes
+---------------
+- ``stdio``: normal application path — real MCP over subprocess stdio.
+- ``inproc``: intentional offline/research path when ``MCP_FORCE_INPROC=1``.
+- Unexpected stdio failures raise; they do **not** silently fall back to
+  in-process Python calls (Option 2 — approved for Phase 3).
+
+Set ``MCP_FORCE_INPROC=1`` for mock experiments, ablations, and unit tests.
 """
 
 from __future__ import annotations
@@ -61,16 +66,25 @@ _TOOL_SERVER = {
 
 
 def _params(server_key: str) -> StdioServerParameters:
+    # Inherit the host environment (PATH / SystemRoot / etc. required on Windows),
+    # then overlay project-specific MCP server settings.
+    env = dict(os.environ)
+    env.update(
+        {
+            "STUDY_NOTES_DIR": str(ROOT / "study_notes"),
+            "PROGRESS_DB_PATH": str(ROOT / "study_progress.db"),
+            "ORCH_DB_PATH": os.getenv(
+                "ORCH_DB_PATH", str(ROOT / "study_orchestration.db")
+            ),
+            "PYTHONPATH": str(ROOT),
+            "PYTHONUTF8": "1",
+        }
+    )
     return StdioServerParameters(
         command=sys.executable,
         args=[str(_SERVER_SCRIPTS[server_key])],
         cwd=str(ROOT),
-        env={
-            "STUDY_NOTES_DIR": str(ROOT / "study_notes"),
-            "PROGRESS_DB_PATH": str(ROOT / "study_progress.db"),
-            "PYTHONPATH": str(ROOT),
-            "PYTHONUTF8": "1",
-        },
+        env=env,
     )
 
 
@@ -92,14 +106,23 @@ def _unwrap(result: Any) -> Any:
         return joined
 
 
+def force_inproc_enabled() -> bool:
+    return os.getenv("MCP_FORCE_INPROC") in {"1", "true", "True"}
+
+
 async def call_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Call MCP tool over stdio; fall back in-process on spawn errors."""
+    """Call an MCP tool.
+
+    - Intentional in-process: ``MCP_FORCE_INPROC=1`` → transport ``inproc``.
+    - Normal app: stdio → transport ``stdio``.
+    - Unexpected stdio failure: raises ``RuntimeError`` (no silent fallback).
+    """
     arguments = arguments or {}
     server_key = _TOOL_SERVER.get(name)
     if not server_key:
         raise KeyError(f"Unknown MCP tool: {name}")
 
-    if os.getenv("MCP_FORCE_INPROC") in {"1", "true", "True"}:
+    if force_inproc_enabled():
         fn = _INPROC[name]
         payload = fn(**arguments) if arguments else fn()
         return {"tool": name, "transport": "inproc", "result": payload}
@@ -113,11 +136,8 @@ async def call_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -> d
                     raise RuntimeError(f"MCP tool error: {result}")
                 return {"tool": name, "transport": "stdio", "result": _unwrap(result)}
     except Exception as exc:  # noqa: BLE001
-        fn = _INPROC[name]
-        payload = fn(**arguments) if arguments else fn()
-        return {
-            "tool": name,
-            "transport": "inproc_fallback",
-            "result": payload,
-            "fallback_error": str(exc),
-        }
+        raise RuntimeError(
+            f"MCP stdio failed for tool '{name}' on server '{server_key}': {exc}. "
+            f"The normal application requires real MCP stdio. "
+            f"Set MCP_FORCE_INPROC=1 only for intentional offline/research runs."
+        ) from exc

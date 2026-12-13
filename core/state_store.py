@@ -131,6 +131,7 @@ class StateStore:
                 stage="agent_output",
                 detail={
                     "key": key,
+                    "agent_id": agent_id,
                     "execution_sec": execution_sec,
                     "tokens": tokens.model_dump(),
                 },

@@ -80,32 +80,42 @@ Fallback selections are distinguishable in evaluation via
 
 Load represents **current in-flight workload**, not cumulative completed work:
 
-1. On assignment: `bump_load(delta)`
-2. After success, failure, or exception: `release_load(delta)` (same delta, in `finally`)
+1. On assignment: `reserved = reserve_load(requested_delta)`  
+   (only the room under `max_capacity` is reserved; near-full agents may reserve less)
+2. After success, failure, or exception: `release_load(reserved)` in `finally`  
+   (exactly the reserved amount — never over-release)
 
 ## Comparison strategies (preserved)
 
+All four strategies exclude unavailable agents and error if none remain.
+
 | Mode | Behavior |
 |------|----------|
-| `dynamic` | Stage A + Stage B scoring |
+| `dynamic` | Stage A + Stage B scoring + capability fallback |
 | `capability_only` | Max `C(a,t)` among available (no cost/load; no threshold) |
-| `static_round_robin` | Rotate agents by index |
-| `static_fixed` | Vote via skill→agent map |
+| `static_round_robin` | Rotate **only among available** agents |
+| `static_fixed` | Vote via skill→agent map; if mapped agent is unavailable, explicit available-agent fallback |
+
+## MCP transport and collaboration
+
+- Normal app: real MCP **stdio** (`transport=stdio`). Unexpected stdio failure **raises** (no silent in-process substitute).
+- Offline/research: set `MCP_FORCE_INPROC=1` (`transport=inproc`).
+- MCP `collaborate_agents` persists sessions/messages/facts in SQLite (`ORCH_DB_PATH`, default `study_orchestration.db`) so state survives separate stdio process invocations.
+- Host-side `AgentMessageBus` / `StateStore` remain for the application process lifetime and are complementary to MCP SQLite storage.
 
 ## Evaluation
 
-- **Selection suitability**: compare selected agents to manually reviewed
-  `expected_agents` derived from task intent, required skills, and capability
-  profiles — **not** from router outputs.
-- **Task completion**: pipeline finished + keyword soft check.
-- **Capability fallback rate**: share of routing decisions that used Stage A fallback.
-- Baselines: all four routing modes on the same benchmark.
-- Weight sensitivity: separate experiment (`evaluation/run_sensitivity.py`).
+Metrics are kept separate on purpose:
+
+- **pipeline_success**: control-plane + execution finished structurally.
+- **task_completion_proxy**: automated keyword/structure proxy — **not** verified semantic correctness.
+- **selection_suitability**: match to independent `expected_agents` (manual GT; never derived from router output).
+- **capability_fallback_rate**, tokens, per-agent estimated cost (or `unavailable`), latency, overhead, conflicts.
 
 ## Reproduce
 
 ```bat
-python -m unittest tests.test_router -v
+python -m unittest tests.test_router tests.test_mcp_and_eval -v
 python scripts/self_check.py
 python evaluation/generate_benchmark.py
 python evaluation/run_ablation.py --limit 4 --mock

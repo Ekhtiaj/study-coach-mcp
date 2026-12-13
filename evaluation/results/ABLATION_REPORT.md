@@ -19,12 +19,12 @@ Stage B: Score(a,t) = w_cap * C(a,t) - w_cost * K(a) - w_load * L(a)
 
 ## Summary Metrics
 
-| strategy | task_completion_rate | selection_accuracy | selection_suitability | capability_fallback_rate | scheduling_overhead_ms | prompt_tokens | completion_tokens | total_tokens | execution_latency_sec | context_conflict_rate | estimated_api_cost |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| static_fixed | 100.0 | 100.0 | 100.0 | 0.0 | 0.0505 | 5616 | 1149 | 6769 | 1.566 | 0.0 | 0.634425 |
-| static_round_robin | 100.0 | 100.0 | 100.0 | 0.0 | 0.0416 | 5615 | 1136 | 6756 | 1.566 | 0.0 | 0.632312 |
-| capability_only | 100.0 | 100.0 | 100.0 | 0.0 | 0.0982 | 5616 | 1149 | 6769 | 1.566 | 0.0 | 0.634425 |
-| dynamic | 100.0 | 100.0 | 100.0 | 0.0 | 0.1089 | 5616 | 1149 | 6769 | 1.566 | 0.0 | 0.634425 |
+| strategy | pipeline_success_rate | task_completion_rate | selection_accuracy | selection_suitability | capability_fallback_rate | scheduling_overhead_ms | prompt_tokens | completion_tokens | total_tokens | execution_latency_sec | context_conflict_rate | estimated_api_cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| static_fixed | 100.0 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0735 | 5616 | 1149 | 6769 | 1.566 | 0.0 | 0.622875 |
+| static_round_robin | 100.0 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0569 | 5615 | 1136 | 6756 | 1.566 | 0.0 | 0.644162 |
+| capability_only | 100.0 | 100.0 | 100.0 | 100.0 | 0.0 | 0.1172 | 5616 | 1149 | 6769 | 1.566 | 0.0 | 0.622875 |
+| dynamic | 100.0 | 100.0 | 100.0 | 100.0 | 0.0 | 0.1337 | 5616 | 1149 | 6769 | 1.566 | 0.0 | 0.622875 |
 
 ## Charts
 ![Metrics bars](ablation_metrics_bars.png)

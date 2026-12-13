@@ -302,18 +302,35 @@ class CapabilityRouter:
     ) -> RoutingDecision:
         if not agents:
             raise ValueError("Cannot route: agent registry is empty")
+        available = [a for a in agents if a.available]
+        if not available:
+            raise ValueError("Cannot route: no available agents")
+
         idx = subtask_index if subtask_index is not None else self._rr_index
         self._rr_index += 1
-        winner = agents[idx % len(agents)]
+        winner = available[idx % len(available)]
         bd = ScoreBreakdown(capability_match=0, cost_norm=0, load_norm=0, total=0)
-        candidates = [
-            CandidateScore(
-                agent_id=a.agent_id,
-                score=1.0 if a.agent_id == winner.agent_id else 0.0,
-                breakdown=bd,
-            )
-            for a in agents
-        ]
+        candidates: list[CandidateScore] = []
+        for a in agents:
+            if not a.available:
+                candidates.append(
+                    CandidateScore(
+                        agent_id=a.agent_id,
+                        score=0.0,
+                        breakdown=bd,
+                        eligible=False,
+                        exclusion_reason="unavailable",
+                    )
+                )
+            else:
+                candidates.append(
+                    CandidateScore(
+                        agent_id=a.agent_id,
+                        score=1.0 if a.agent_id == winner.agent_id else 0.0,
+                        breakdown=bd,
+                        eligible=True,
+                    )
+                )
         return RoutingDecision(
             subtask_id=subtask.id,
             selected_agent_id=winner.agent_id,
@@ -321,7 +338,10 @@ class CapabilityRouter:
             score=0.0,
             breakdown=bd,
             candidates=candidates,
-            reason=f"static_round_robin idx={idx % len(agents)} → {winner.agent_id}",
+            reason=(
+                f"static_round_robin idx={idx % len(available)} "
+                f"among {len(available)} available → {winner.agent_id}"
+            ),
             used_capability_fallback=False,
             min_capability=self.min_capability,
         )
@@ -331,22 +351,54 @@ class CapabilityRouter:
     ) -> RoutingDecision:
         if not agents:
             raise ValueError("Cannot route: agent registry is empty")
+        available = [a for a in agents if a.available]
+        if not available:
+            raise ValueError("Cannot route: no available agents")
+
         votes = {a.agent_id: 0 for a in agents}
         for skill in subtask.required_skills:
             mapped = STATIC_FIXED_MAP.get(skill)
             if mapped in votes:
                 votes[mapped] += 1
-        winner_id = max(votes, key=votes.get) if any(votes.values()) else agents[0].agent_id
+
+        preferred_id = (
+            max(votes, key=votes.get) if any(votes.values()) else available[0].agent_id
+        )
+        preferred = next((a for a in agents if a.agent_id == preferred_id), None)
+        if preferred is not None and preferred.available:
+            winner_id = preferred_id
+            reason = f"static_fixed votes={votes} → {winner_id}"
+        else:
+            # Mapped specialist unavailable: pick highest vote among available,
+            # else first available agent. Always recorded explicitly in reason
+            # (not capability-threshold fallback — that flag stays False here).
+            avail_votes = {a.agent_id: votes.get(a.agent_id, 0) for a in available}
+            if any(avail_votes.values()):
+                winner_id = max(avail_votes, key=avail_votes.get)
+            else:
+                winner_id = available[0].agent_id
+            reason = (
+                f"static_fixed_fallback: mapped={preferred_id} unavailable; "
+                f"votes={votes}; selected available {winner_id}"
+            )
+
         bd = ScoreBreakdown(
             capability_match=float(votes.get(winner_id, 0)),
             cost_norm=0,
             load_norm=0,
             total=float(votes.get(winner_id, 0)),
         )
-        candidates = [
-            CandidateScore(agent_id=aid, score=float(v), breakdown=bd)
-            for aid, v in votes.items()
-        ]
+        candidates: list[CandidateScore] = []
+        for a in agents:
+            candidates.append(
+                CandidateScore(
+                    agent_id=a.agent_id,
+                    score=float(votes.get(a.agent_id, 0)),
+                    breakdown=bd,
+                    eligible=a.available,
+                    exclusion_reason="" if a.available else "unavailable",
+                )
+            )
         return RoutingDecision(
             subtask_id=subtask.id,
             selected_agent_id=winner_id,
@@ -354,7 +406,7 @@ class CapabilityRouter:
             score=bd.total,
             breakdown=bd,
             candidates=candidates,
-            reason=f"static_fixed votes={votes} → {winner_id}",
+            reason=reason,
             used_capability_fallback=False,
             min_capability=self.min_capability,
         )

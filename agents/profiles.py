@@ -15,7 +15,7 @@ def build_default_profiles() -> list[AgentProfile]:
         AgentProfile(
             agent_id="note_extractor",
             role_title="Note Extractor & Orchestrator",
-            model=os.getenv("MODEL_NOTE_EXTRACTOR", "nvidia/nemotron-3.5-super-vl:free"),
+            model=os.getenv("MODEL_NOTE_EXTRACTOR", "nvidia/nemotron-3.5-lightning:free"),
             api_key_env="KEY_NOTE_EXTRACTOR",
             base_url_env="BASE_URL_NOTE_EXTRACTOR",
             system_prompt=(
@@ -44,7 +44,7 @@ def build_default_profiles() -> list[AgentProfile]:
         AgentProfile(
             agent_id="quiz_tracker",
             role_title="Quiz & Mastery Tracker",
-            model=os.getenv("MODEL_QUIZ_TRACKER", "liquid/lfm-3-1.7b:free"),
+            model=os.getenv("MODEL_QUIZ_TRACKER", "nvidia/nemotron-3.5-super-vl:free"),
             api_key_env="KEY_QUIZ_TRACKER",
             base_url_env="BASE_URL_QUIZ_TRACKER",
             system_prompt=(

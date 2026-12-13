@@ -67,7 +67,7 @@ def run_config(
             orch.registry.get("concept_tutor").current_load = 0.95
             orch.registry.get("quiz_tracker").current_load = 0.55
         state = orch.run(task["prompt"], topic=task.get("topic"))
-        grades.append(grade_task(state, task, completed=True))
+        grades.append(grade_task(state, task))
     return grades
 
 

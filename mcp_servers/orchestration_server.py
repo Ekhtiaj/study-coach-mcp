@@ -6,8 +6,14 @@ Teacher acceptance maps directly onto these tools:
   - ``collaborate_agents``      → inter-agent messaging + shared context
   - ``aggregate_results``       → result aggregation into a study answer
 
-Domain MCP servers (notes / progress / verify) remain separate; this server is
-the control-plane surface that the host app calls over MCP.
+Collaboration persistence
+-------------------------
+``collaborate_agents`` persists sessions/messages/facts in SQLite via
+``core.orchestration_db`` so state survives separate stdio process invocations.
+
+The host application still keeps its own ``AgentMessageBus`` / ``StateStore``
+for in-process study state. Those are complementary, not replacements for
+MCP-side collaboration storage.
 """
 
 from __future__ import annotations
@@ -21,7 +27,7 @@ from agents.profiles import build_default_profiles
 from agents.registry import AgentRegistry
 from core.aggregator import build_followup_answer, build_study_guide
 from core.decomposer import GoalDecomposer
-from core.messaging import AgentMessageBus
+from core import orchestration_db
 from core.router import CapabilityRouter
 from core.schemas import RoutingMode, SharedStudyState, Subtask
 from core.scheduler import schedule_waves
@@ -32,9 +38,7 @@ mcp = MCPServer("study-orchestration")
 _registry = AgentRegistry(build_default_profiles())
 _router = CapabilityRouter(_registry)
 _decomposer = GoalDecomposer()
-_bus = AgentMessageBus()
-_store = StateStore()
-_SESSIONS: dict[str, SharedStudyState] = {}
+_store = StateStore()  # host-compatible fact helpers for conflict detection
 
 
 def _loads(raw: str | dict | list | None, default: Any) -> Any:
@@ -43,16 +47,6 @@ def _loads(raw: str | dict | list | None, default: Any) -> Any:
     if isinstance(raw, (dict, list)):
         return raw
     return json.loads(raw)
-
-
-def _get_or_create_session(session_id: str, goal: str = "", topic: str = "") -> SharedStudyState:
-    if session_id and session_id in _SESSIONS:
-        return _SESSIONS[session_id]
-    state = _store.create(goal=goal, topic=topic)
-    if session_id:
-        state.session_id = session_id
-    _SESSIONS[state.session_id] = state
-    return state
 
 
 @mcp.tool()
@@ -130,12 +124,15 @@ def collaborate_agents(
       - ``read_inbox`` — fetch unread messages for an agent
       - ``share_fact`` — write a compressed fact into shared session context
       - ``snapshot`` — return messaging + facts summary for the session
+
+    State is persisted in SQLite (``ORCH_DB_PATH``) so it survives separate
+    stdio process invocations.
     """
-    state = _get_or_create_session(session_id, goal=goal, topic=topic)
+    state = orchestration_db.get_or_create_session(session_id, goal=goal, topic=topic)
     action_l = (action or "").strip().lower()
 
     if action_l == "post_message":
-        msg = _bus.post(
+        msg = orchestration_db.post_message(
             state,
             from_agent=from_agent,
             to_agent=to_agent or "*",
@@ -143,38 +140,41 @@ def collaborate_agents(
             kind=kind or "handoff",
             related_subtask=related_subtask,
         )
-        return {"ok": True, "action": action_l, "message": msg.model_dump(mode="json")}
+        return {
+            "ok": True,
+            "action": action_l,
+            "message": msg.model_dump(mode="json"),
+            "storage": "sqlite",
+        }
 
     if action_l == "read_inbox":
         agent = to_agent if to_agent and to_agent != "*" else from_agent
-        inbox = _bus.inbox(state, agent, unread_only=True, mark_read=True)
+        inbox = orchestration_db.read_inbox(state, agent, unread_only=True, mark_read=True)
         return {
             "ok": True,
             "action": action_l,
             "agent": agent,
             "messages": [m.model_dump(mode="json") for m in inbox],
+            "storage": "sqlite",
         }
 
     if action_l == "share_fact":
         claim = fact or content
+        # Reuse StateStore contradiction heuristics, then persist via SQLite.
+        before = len(state.conflict_log)
         _store.add_fact(state, claim, agent_id=from_agent or "orchestrator")
+        orchestration_db.save_session(state)
         return {
             "ok": True,
             "action": action_l,
             "facts": list(state.compressed_facts),
             "conflicts": len(state.conflict_log),
+            "new_conflict": len(state.conflict_log) > before,
+            "storage": "sqlite",
         }
 
     if action_l == "snapshot":
-        return {
-            "ok": True,
-            "action": action_l,
-            "session_id": state.session_id,
-            "topic": state.topic,
-            "facts": list(state.compressed_facts),
-            "messages": _bus.transcript(state),
-            "conflicts": [c.model_dump(mode="json") for c in state.conflict_log],
-        }
+        return orchestration_db.snapshot(state)
 
     return {"ok": False, "error": f"Unknown collaborate action: {action}"}
 

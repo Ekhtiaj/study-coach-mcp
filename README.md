@@ -36,7 +36,7 @@ Weights are applied automatically by the router. Ordinary users do not configure
 | Agent | Model | Skills | Cost / Latency |
 |-------|-------|--------|----------------|
 | `note_extractor` | `nvidia/nemotron-3.5-lightning:free` | parsing, summarization, fact_extraction | 0.10 / 0.8s |
-| `quiz_tracker` | `meta/muse-ember-1.1:free` | quiz_generation, mastery_tracking, structured_qa | 0.35 / 1.3s |
+| `quiz_tracker` | `nvidia/nemotron-3.5-super-vl:free` | quiz_generation, mastery_tracking, structured_qa | 0.35 / 1.3s |
 | `concept_tutor` | `nvidia/nemotron-3-ultra-550b-a55b:free` | deep_reasoning, error_diagnosis, step_by_step_explanation, code_verification | 1.50 / 3.0s |
 
 Routing strategies (Dynamic is the default for the app; others are for research):
