@@ -15,11 +15,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "optimal substructure",
       "memoization",
       "transition"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "NE02",
@@ -37,11 +43,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "dp[i]",
       "base",
       "climbing"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "NE03",
@@ -59,11 +71,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "BFS",
       "DFS",
       "O(V+E)"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "NE04",
@@ -81,11 +99,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "Dijkstra",
       "Bellman-Ford",
       "Floyd"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "NE05",
@@ -103,11 +127,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "mutual exclusion",
       "hold and wait",
       "circular wait"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "NE06",
@@ -125,11 +155,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "safe state",
       "need",
       "allocation"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "NE07",
@@ -147,11 +183,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "prior",
       "posterior",
       "likelihood"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "NE08",
@@ -169,11 +211,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "sensitivity",
       "base-rate",
       "specificity"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "NE09",
@@ -191,11 +239,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "state definition",
       "complexity",
       "base cases"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "NE10",
@@ -213,11 +267,17 @@
       "list_study_notes",
       "read_study_note"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction"
+    ],
     "validation_keywords": [
       "Kruskal",
       "Prim",
       "Union-Find"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ01",
@@ -236,11 +296,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "quiz",
       "weak",
       "mastery"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ02",
@@ -259,11 +325,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "knapsack",
       "quiz",
       "accuracy"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ03",
@@ -282,11 +354,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "Dijkstra",
       "quiz",
       "mastery"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ04",
@@ -305,11 +383,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "BFS",
       "DFS",
       "question"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ05",
@@ -328,11 +412,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "prevention",
       "avoidance",
       "weak"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ06",
@@ -351,11 +441,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "safe state",
       "quiz",
       "Banker"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ07",
@@ -374,11 +470,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "posterior",
       "quiz",
       "accuracy"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ08",
@@ -397,11 +499,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "base-rate",
       "quiz",
       "mastery"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ09",
@@ -420,11 +528,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "pitfall",
       "quiz",
       "attempts"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "QZ10",
@@ -443,11 +557,17 @@
       "record_quiz_result",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "quiz_generation",
+      "mastery_tracking",
+      "structured_qa"
+    ],
     "validation_keywords": [
       "DAG",
       "topological",
       "quiz"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT01",
@@ -464,11 +584,17 @@
     "expected_tools": [
       "check_complexity_snippet"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "memoization",
       "tabulation",
       "intuition"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT02",
@@ -485,11 +611,17 @@
     "expected_tools": [
       "check_complexity_snippet"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "error",
       "transition",
       "knapsack"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT03",
@@ -506,11 +638,17 @@
     "expected_tools": [
       "check_complexity_snippet"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "complexity",
       "O(n)",
       "verify"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT04",
@@ -527,11 +665,17 @@
     "expected_tools": [
       "check_complexity_snippet"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "negative",
       "Dijkstra",
       "Bellman"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT05",
@@ -548,11 +692,17 @@
     "expected_tools": [
       "check_complexity_snippet"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "Kruskal",
       "Union-Find",
       "MST"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT06",
@@ -569,11 +719,17 @@
     "expected_tools": [
       "check_complexity_snippet"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "safe state",
       "unsafe",
       "deadlock"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT07",
@@ -590,11 +746,17 @@
     "expected_tools": [
       "check_complexity_snippet"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "Banker",
       "need",
       "claim"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT08",
@@ -611,11 +773,17 @@
     "expected_tools": [
       "verify_math_expression"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "P(H|E)",
       "verify",
       "posterior"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT09",
@@ -632,11 +800,17 @@
     "expected_tools": [
       "check_complexity_snippet"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "base-rate",
       "prior",
       "diagnosis"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "CT10",
@@ -653,11 +827,17 @@
     "expected_tools": [
       "check_complexity_snippet"
     ],
+    "required_skills": [
+      "deep_reasoning",
+      "error_diagnosis",
+      "step_by_step_explanation"
+    ],
     "validation_keywords": [
       "Floyd",
       "all-pairs",
       "O(V^3)"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW01",
@@ -679,11 +859,21 @@
       "read_study_note",
       "record_quiz_result"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "optimal",
       "quiz",
       "explanation"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW02",
@@ -705,11 +895,21 @@
       "read_study_note",
       "get_weak_topics"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "knapsack",
       "fact",
       "quiz"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW03",
@@ -731,11 +931,21 @@
       "read_study_note",
       "record_quiz_result"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "Dijkstra",
       "summary",
       "quiz"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW04",
@@ -757,11 +967,21 @@
       "read_study_note",
       "get_topic_stats"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "MST",
       "Kruskal",
       "quiz"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW05",
@@ -783,11 +1003,21 @@
       "read_study_note",
       "record_quiz_result"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "Coffman",
       "Banker",
       "quiz"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW06",
@@ -809,11 +1039,21 @@
       "read_study_note",
       "get_weak_topics"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "unsafe",
       "deadlock",
       "mastery"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW07",
@@ -836,11 +1076,21 @@
       "verify_math_expression",
       "record_quiz_result"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "Bayes",
       "posterior",
       "quiz"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW08",
@@ -862,11 +1112,21 @@
       "read_study_note",
       "get_weak_topics"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "prior",
       "likelihood",
       "quiz"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW09",
@@ -889,11 +1149,21 @@
       "check_complexity_snippet",
       "record_quiz_result"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "complexity",
       "quiz",
       "fact"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   },
   {
     "task_id": "MW10",
@@ -915,10 +1185,20 @@
       "read_study_note",
       "record_quiz_result"
     ],
+    "required_skills": [
+      "parsing",
+      "summarization",
+      "fact_extraction",
+      "deep_reasoning",
+      "step_by_step_explanation",
+      "quiz_generation",
+      "mastery_tracking"
+    ],
     "validation_keywords": [
       "BFS",
       "DFS",
       "mastery"
-    ]
+    ],
+    "ground_truth_note": "expected_agents assigned by manual review of task intent, required skills, and default capability profiles — not router output"
   }
 ]

@@ -81,7 +81,9 @@ def select_agent(
     w_cap: float = 0.60,
     w_cost: float = 0.25,
     w_load: float = 0.15,
+    min_capability: float = 0.60,
     agent_loads_json: str = "{}",
+    agent_availability_json: str = "{}",
     subtask_index: int = 0,
 ) -> dict[str, Any]:
     """Select an agent for a subtask using capability / cost / load scoring (MCP tool)."""
@@ -93,10 +95,17 @@ def select_agent(
             _registry.set_load(str(agent_id), float(load))
         except KeyError:
             continue
+    availability = _loads(agent_availability_json, {})
+    for agent_id, is_available in availability.items():
+        try:
+            _registry.set_available(str(agent_id), bool(is_available))
+        except KeyError:
+            continue
     if mode in {"dynamic_full", "full_dynamic"}:
         mode = "dynamic"
     routing_mode = RoutingMode(mode)
     _router.set_weights(w_cap, w_cost, w_load)
+    _router.set_min_capability(min_capability)
     decision = _router.route(subtask, mode=routing_mode, subtask_index=subtask_index)
     return decision.model_dump(mode="json")
 

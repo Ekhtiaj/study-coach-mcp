@@ -30,20 +30,29 @@ class AgentProfile(BaseModel):
     base_latency_sec: float = 1.0
     max_capacity: float = 1.0
     current_load: float = 0.0
+    available: bool = True
 
     def capability_match(self, required_skills: list[str]) -> float:
+        """Mean skill score over required skills; missing skills contribute 0.0.
+
+        Empty required_skills returns a neutral 0.5 prior (eligibility filtering
+        is skipped for empty skill lists in the dynamic router).
+        """
         if not required_skills:
             return 0.5
         return sum(self.skills.get(s, 0.0) for s in required_skills) / len(required_skills)
 
     def load_norm(self) -> float:
+        """Normalize current_load into [0, 1] relative to max_capacity."""
         return min(1.0, self.current_load / max(self.max_capacity, 1e-6))
 
     def bump_load(self, delta: float = 0.15) -> None:
-        self.current_load = min(self.max_capacity, self.current_load + delta)
+        """Increase in-flight workload (clamped to max_capacity)."""
+        self.current_load = round(min(self.max_capacity, self.current_load + delta), 6)
 
-    def release_load(self, delta: float = 0.10) -> None:
-        self.current_load = max(0.0, self.current_load - delta)
+    def release_load(self, delta: float = 0.15) -> None:
+        """Release the same workload delta previously reserved for a task."""
+        self.current_load = round(max(0.0, self.current_load - delta), 6)
 
 
 class Subtask(BaseModel):
@@ -77,6 +86,8 @@ class CandidateScore(BaseModel):
     agent_id: str
     score: float
     breakdown: ScoreBreakdown
+    eligible: bool = True
+    exclusion_reason: str = ""
 
 
 class RoutingDecision(BaseModel):
@@ -88,6 +99,8 @@ class RoutingDecision(BaseModel):
     candidates: list[CandidateScore] = Field(default_factory=list)
     routing_overhead_ms: float = 0.0
     reason: str = ""
+    used_capability_fallback: bool = False
+    min_capability: float = 0.60
 
 
 class ConflictRecord(BaseModel):
@@ -190,13 +203,16 @@ class AgentResult(BaseModel):
 
 class MetricBundle(BaseModel):
     task_completion_rate: float = 0.0
-    selection_accuracy: float = 0.0
+    selection_accuracy: float = 0.0  # = selection_suitability (%); kept for plot/CSV compat
+    selection_suitability: float = 0.0
+    capability_fallback_rate: float = 0.0
     scheduling_overhead_ms: float = 0.0
     prompt_tokens: int = 0
     completion_tokens: int = 0
     total_tokens: int = 0
     execution_latency_sec: float = 0.0
     context_conflict_rate: float = 0.0
+    estimated_api_cost: float = 0.0
 
 
 StudyState = SharedStudyState

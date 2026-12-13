@@ -1,0 +1,1154 @@
+{
+  "session_id": "1e67985485",
+  "goal": "Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+  "topic": "Dynamic Programming",
+  "version": 33,
+  "compressed_facts": [
+    "Optimal substructure: optimal solution contains optimal solutions of subproblems",
+    "Overlapping subproblems: the same smaller problems appear many times",
+    "**1D DP** — Fibonacci, Climbing Stairs, House Robber",
+    "**0/1 Knapsack** — include / exclude item decisions",
+    "**Unbounded Knapsack / Coin Change** — unlimited reuse",
+    "**LCS / Edit Distance** — 2D string DP",
+    "**Interval DP** — Matrix Chain Multiplication",
+    "State definition · Transition · Base cases · Complexity · Space optimization",
+    "**Key Facts: Dynamic Programming**",
+    "2. **Two implementation flavors** – *top‑down* (memoization: recursion + cache) vs *bottom‑up* (tabulation: iterative fill of a table).",
+    "3. **1D DP pattern** – e.g., *Climbing Stairs*: `dp[i] = dp[i‑1] + dp[i‑2]` with `dp[1]=1, dp[2]=2`; time O(n), space O(n) or O(1) using rolling variables.",
+    "4. **0/1 Knapsack** – each item is either *included* or *excluded*; binary decision at every step.",
+    "5. **Unbounded Knapsack / Coin Change** – items may be reused unlimited times; transition adds the same item again.",
+    "6. **2D string DP** – *LCS* and *Edit Distance* build a matrix where `dp[i][j]` depends on `dp[i‑1][j]`, `dp[i][j‑1]`, and possibly `dp[i‑1][j‑1]`.",
+    "7. **Interval DP** – *Matrix Chain Multiplication* chooses optimal parenthesization by evaluating sub‑intervals `[i…k]` and `[k+1…j]`.",
+    "Identify whether a problem has **optimal substructure** and **overlapping subproblems**; if both hold, decide between memoization or tabulation."
+  ],
+  "topic_mastery_cache": {
+    "Dynamic Programming": 0.0
+  },
+  "weak_topics": [
+    "Dynamic Programming"
+  ],
+  "notes_excerpt": "# Dynamic Programming — Lecture Notes\n\n## Core Idea\nDynamic Programming (DP) solves overlapping subproblems by storing intermediate\nresults (memoization / tabulation) instead of recomputing them.\n\n**When to use DP**\n- Optimal substructure: optimal solution contains optimal solutions of subproblems\n- Overlapping subproblems: the same smaller problems appear many times\n\n## Two Flavors\n| Style | Direction | Pattern |\n|-------|-----------|---------|\n| Top-down (memoization) | Recursion + cache | `dp[state] = f(substates)` |\n| Bottom-up (tabulation) | Iterative fill | loop over increasing sizes |\n\n## Classic Patterns\n1. **1D DP** — Fibonacci, Climbing Stairs, House Robber\n2. **0/1 Knapsack** — include / exclude item decisions\n3. **Unbounded Knapsack / Coin Change** — unlimited reuse\n4. **LCS / Edit Distance** — 2D string DP\n5. **Interval DP** — Matrix Chain Multiplication\n\n## Climbing Stairs\n```\ndp[i] = dp[i-1] + dp[i-2]\ndp[1] = 1, dp[2] = 2\nTime O(n), Space O(n) or O(1) with rolling vars\n```\n\n## Exam Checklist\n- State definition · Transition · Base cases · Complexity · Space optimization\n\n## Pitfalls\nWrong state definition, missing base cases, off-by-one, treating independent subproblems as DP.\n",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me"
+    },
+    {
+      "role": "agent",
+      "content": "[note_extractor] **Key Facts: Dynamic Programming**\n\n1. **Optimal substructure & overlapping subproblems** – a problem is DP‑worthy when an optimal solution contains optimal solutions of its subproblems and the same subproblems recur many times.  \n2. **Two implementation flavors** – *top‑down* (memoization: recursion + cache) vs *bottom‑up* (tabulation: iterative fill of a table).  \n3. **1D DP pattern** – e.g., *Climbing Stairs*: `dp[i] = dp[i‑1] + dp[i‑2]` with `dp[1]=1, dp[2]=2`; time O(n), space O(n) or O(1) "
+    },
+    {
+      "role": "agent",
+      "content": "[concept_tutor] # Dynamic Programming — Deep Exam Prep\n\n---\n\n## Intuition\n\n**DP = \"smart recursion with memory.\"**  \nWhen a problem has **optimal substructure** (optimal solution builds from optimal sub-solutions) and **overlapping subproblems** (same subproblems repeat), naive recursion recomputes exponentially. DP stores each subproblem's answer once → polynomial time.\n\nTwo equivalent styles:\n| Style | Mental model | When it shines |\n|-------|--------------|----------------|\n| **Top-down (memoization)** | \"So"
+    },
+    {
+      "role": "agent",
+      "content": "[quiz_tracker] # Dynamic Programming — Exam Quiz\n\n## Questions\n\n**1. DP suitability & optimal substructure**  \nName the two properties that make a problem suitable for Dynamic Programming. Using *Climbing Stairs* (you may take 1 or 2 steps at a time), explain how the recurrence `dp[i] = dp[i‑1] + dp[i‑2]` demonstrates optimal substructure.\n\n**2. 1D DP: state, transition, base cases, complexity**  \nFor *Climbing Stairs* with `n` steps:  \n(a) Define the DP state `dp[i]`.  \n(b) Write the transition.  \n(c) List th"
+    },
+    {
+      "role": "assistant",
+      "content": "# Dynamic Programming — Personalized Study Guide\n\n**Your goal:** Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me\n\n## 1. Big picture\nDynamic Programming (DP) solves problems with **overlapping subproblems** and **optimal substructure** by storing answers instead of recomputing them.\n\n## 2. Must-know facts\n- Optimal substructure: optimal solution contains optimal solutions of subproblems\n- Overlapping subproblems: the same smaller problems appear many times\n- **1D DP** — Fibonacci, Climbing Stairs, House Robber\n- **0/1 Knapsack** — include / exclude item decisions\n- **Unbounded Knapsack / Coin Change** — unlimited reuse\n- **LCS / Edit Distance** — 2D string DP\n- **Interval DP** — Matrix Chain Multiplication\n- State definition · Transition · Base cases · Complexity · Space optimization\n- **Key Facts: Dynamic Programming**\n- 2. **Two implementation flavors** – *top‑down* (memoization: recursion + cache) vs *bottom‑up* (tabulation: iterative fill of a table).\n- 3. **1D DP pattern** – e.g., *Climbing Stairs*: `dp[i] = dp[i‑1] + dp[i‑2]` with `dp[1]=1, dp[2]=2`; time O(n), space O(n) or O(1) using rolling variables.\n- 4. **0/1 Knapsack** – each item is either *included* or *excluded*; binary decision at every step.\n\n## 3. Concept deep-dive\n# Dynamic Programming — Deep Exam Prep\n\n---\n\n## Intuition\n\n**DP = \"smart recursion with memory.\"**  \nWhen a problem has **optimal substructure** (optimal solution builds from optimal sub-solutions)"
+    }
+  ],
+  "agent_messages": [
+    {
+      "message_id": "554b465972a0",
+      "session_id": "1e67985485",
+      "from_agent": "orchestrator",
+      "to_agent": "*",
+      "kind": "broadcast",
+      "content": "Turn 1 goal: Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+      "related_subtask": "",
+      "read": true,
+      "ts": "2026-12-13T11:15:24.504926Z"
+    },
+    {
+      "message_id": "7c90eebe6a26",
+      "session_id": "1e67985485",
+      "from_agent": "orchestrator",
+      "to_agent": "note_extractor",
+      "kind": "assignment",
+      "content": "Assigned subtask `t1_extract`: Parse/summarize notes and extract key facts on Dynamic Programming. Required skills: parsing, summarization, fact_extraction.",
+      "related_subtask": "t1_extract",
+      "read": true,
+      "ts": "2026-12-13T11:15:33.334989Z"
+    },
+    {
+      "message_id": "a3142fc30dc2",
+      "session_id": "1e67985485",
+      "from_agent": "note_extractor",
+      "to_agent": "*",
+      "kind": "handoff",
+      "content": "Completed `t1_extract`: **Key Facts: Dynamic Programming** 1. **Optimal substructure & overlapping subproblems** – a problem is DP‑worthy when an optimal solution contains optimal solutions of its subproblems and the same subproblems recur many",
+      "related_subtask": "t1_extract",
+      "read": true,
+      "ts": "2026-12-13T11:16:00.385863Z"
+    },
+    {
+      "message_id": "71d6ad350d62",
+      "session_id": "1e67985485",
+      "from_agent": "orchestrator",
+      "to_agent": "concept_tutor",
+      "kind": "assignment",
+      "content": "Assigned subtask `t2_tutor`: Deep step-by-step explanation / error diagnosis for Dynamic Programming. Required skills: deep_reasoning, step_by_step_explanation, error_diagnosis, code_verification.",
+      "related_subtask": "t2_tutor",
+      "read": true,
+      "ts": "2026-12-13T11:16:12.649592Z"
+    },
+    {
+      "message_id": "b6e45f6740ef",
+      "session_id": "1e67985485",
+      "from_agent": "concept_tutor",
+      "to_agent": "*",
+      "kind": "handoff",
+      "content": "Completed `t2_tutor`: # Dynamic Programming — Deep Exam Prep --- ## Intuition **DP = \"smart recursion with memory.\"** When a problem has **optimal substructure** (optimal solution builds from optimal sub-solutions) and **overlapping subproble",
+      "related_subtask": "t2_tutor",
+      "read": true,
+      "ts": "2026-12-13T11:17:13.423693Z"
+    },
+    {
+      "message_id": "94b13d0cee15",
+      "session_id": "1e67985485",
+      "from_agent": "orchestrator",
+      "to_agent": "quiz_tracker",
+      "kind": "assignment",
+      "content": "Assigned subtask `t3_quiz`: Generate quiz and update mastery tracking for Dynamic Programming. Required skills: quiz_generation, mastery_tracking, structured_qa.",
+      "related_subtask": "t3_quiz",
+      "read": true,
+      "ts": "2026-12-13T11:17:21.855025Z"
+    },
+    {
+      "message_id": "ae2cfb159cfc",
+      "session_id": "1e67985485",
+      "from_agent": "quiz_tracker",
+      "to_agent": "*",
+      "kind": "handoff",
+      "content": "Completed `t3_quiz`: # Dynamic Programming — Exam Quiz ## Questions **1. DP suitability & optimal substructure** Name the two properties that make a problem suitable for Dynamic Programming. Using *Climbing Stairs* (you may take 1 or 2 steps",
+      "related_subtask": "t3_quiz",
+      "read": false,
+      "ts": "2026-12-13T11:18:06.577606Z"
+    }
+  ],
+  "routing_log": [
+    {
+      "subtask_id": "t1_extract",
+      "selected_agent_id": "note_extractor",
+      "mode": "dynamic",
+      "score": 0.5378,
+      "breakdown": {
+        "capability_match": 0.9367,
+        "cost_norm": 0.0667,
+        "load_norm": 0.05,
+        "total": 0.5378,
+        "w_cap": 0.6,
+        "w_cost": 0.25,
+        "w_load": 0.15
+      },
+      "candidates": [
+        {
+          "agent_id": "note_extractor",
+          "score": 0.5378,
+          "breakdown": {
+            "capability_match": 0.9367,
+            "cost_norm": 0.0667,
+            "load_norm": 0.05,
+            "total": 0.5378,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          },
+          "eligible": true,
+          "exclusion_reason": ""
+        },
+        {
+          "agent_id": "quiz_tracker",
+          "score": 0.1167,
+          "breakdown": {
+            "capability_match": 0.3167,
+            "cost_norm": 0.2333,
+            "load_norm": 0.1,
+            "total": 0.1167,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          },
+          "eligible": false,
+          "exclusion_reason": "capability 0.3167 < min_capability 0.60"
+        },
+        {
+          "agent_id": "concept_tutor",
+          "score": -0.0225,
+          "breakdown": {
+            "capability_match": 0.4167,
+            "cost_norm": 1.0,
+            "load_norm": 0.15,
+            "total": -0.0225,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          },
+          "eligible": false,
+          "exclusion_reason": "capability 0.4167 < min_capability 0.60"
+        }
+      ],
+      "routing_overhead_ms": 0.158,
+      "reason": "dynamic: 0.6*cap=0.94 -0.25*cost=0.07 -0.15*load=0.05 → note_extractor (0.538)",
+      "used_capability_fallback": false,
+      "min_capability": 0.6
+    },
+    {
+      "subtask_id": "t2_tutor",
+      "selected_agent_id": "concept_tutor",
+      "mode": "dynamic",
+      "score": 0.293,
+      "breakdown": {
+        "capability_match": 0.9425,
+        "cost_norm": 1.0,
+        "load_norm": 0.15,
+        "total": 0.293,
+        "w_cap": 0.6,
+        "w_cost": 0.25,
+        "w_load": 0.15
+      },
+      "candidates": [
+        {
+          "agent_id": "note_extractor",
+          "score": 0.1408,
+          "breakdown": {
+            "capability_match": 0.275,
+            "cost_norm": 0.0667,
+            "load_norm": 0.05,
+            "total": 0.1408,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          },
+          "eligible": false,
+          "exclusion_reason": "capability 0.2750 < min_capability 0.60"
+        },
+        {
+          "agent_id": "quiz_tracker",
+          "score": 0.1517,
+          "breakdown": {
+            "capability_match": 0.375,
+            "cost_norm": 0.2333,
+            "load_norm": 0.1,
+            "total": 0.1517,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          },
+          "eligible": false,
+          "exclusion_reason": "capability 0.3750 < min_capability 0.60"
+        },
+        {
+          "agent_id": "concept_tutor",
+          "score": 0.293,
+          "breakdown": {
+            "capability_match": 0.9425,
+            "cost_norm": 1.0,
+            "load_norm": 0.15,
+            "total": 0.293,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          },
+          "eligible": true,
+          "exclusion_reason": ""
+        }
+      ],
+      "routing_overhead_ms": 0.164,
+      "reason": "dynamic: 0.6*cap=0.94 -0.25*cost=1.00 -0.15*load=0.15 → concept_tutor (0.293)",
+      "used_capability_fallback": false,
+      "min_capability": 0.6
+    },
+    {
+      "subtask_id": "t3_quiz",
+      "selected_agent_id": "quiz_tracker",
+      "mode": "dynamic",
+      "score": 0.4847,
+      "breakdown": {
+        "capability_match": 0.93,
+        "cost_norm": 0.2333,
+        "load_norm": 0.1,
+        "total": 0.4847,
+        "w_cap": 0.6,
+        "w_cost": 0.25,
+        "w_load": 0.15
+      },
+      "candidates": [
+        {
+          "agent_id": "note_extractor",
+          "score": 0.0958,
+          "breakdown": {
+            "capability_match": 0.2,
+            "cost_norm": 0.0667,
+            "load_norm": 0.05,
+            "total": 0.0958,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          },
+          "eligible": false,
+          "exclusion_reason": "capability 0.2000 < min_capability 0.60"
+        },
+        {
+          "agent_id": "quiz_tracker",
+          "score": 0.4847,
+          "breakdown": {
+            "capability_match": 0.93,
+            "cost_norm": 0.2333,
+            "load_norm": 0.1,
+            "total": 0.4847,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          },
+          "eligible": true,
+          "exclusion_reason": ""
+        },
+        {
+          "agent_id": "concept_tutor",
+          "score": -0.0525,
+          "breakdown": {
+            "capability_match": 0.3667,
+            "cost_norm": 1.0,
+            "load_norm": 0.15,
+            "total": -0.0525,
+            "w_cap": 0.6,
+            "w_cost": 0.25,
+            "w_load": 0.15
+          },
+          "eligible": false,
+          "exclusion_reason": "capability 0.3667 < min_capability 0.60"
+        }
+      ],
+      "routing_overhead_ms": 0.163,
+      "reason": "dynamic: 0.6*cap=0.93 -0.25*cost=0.23 -0.15*load=0.10 → quiz_tracker (0.485)",
+      "used_capability_fallback": false,
+      "min_capability": 0.6
+    }
+  ],
+  "conflict_log": [],
+  "telemetry": [
+    {
+      "ts": "2026-12-13T11:15:19.670698Z",
+      "stage": "session_created",
+      "detail": {
+        "goal": "Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+        "topic": "Dynamic Programming"
+      }
+    },
+    {
+      "ts": "2026-12-13T11:15:24.504926Z",
+      "stage": "decomposed",
+      "detail": {
+        "turn": 1,
+        "source": "heuristic_fallback",
+        "n_subtasks": 3,
+        "followup": false,
+        "via": "mcp:decompose_task",
+        "schedule_waves": [
+          [
+            "t1_extract"
+          ],
+          [
+            "t2_tutor",
+            "t3_quiz"
+          ]
+        ]
+      }
+    },
+    {
+      "ts": "2026-12-13T11:15:33.334989Z",
+      "stage": "routed",
+      "detail": {
+        "subtask": "t1_extract",
+        "selected_agent": "note_extractor",
+        "score": 0.5378,
+        "routing_overhead_ms": 0.158,
+        "mode": "dynamic",
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.5378,
+            "breakdown": {
+              "capability_match": 0.9367,
+              "cost_norm": 0.0667,
+              "load_norm": 0.05,
+              "total": 0.5378,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": true,
+            "exclusion_reason": ""
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.1167,
+            "breakdown": {
+              "capability_match": 0.3167,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.1167,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.3167 < min_capability 0.60"
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": -0.0225,
+            "breakdown": {
+              "capability_match": 0.4167,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": -0.0225,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.4167 < min_capability 0.60"
+          }
+        ]
+      }
+    },
+    {
+      "ts": "2026-12-13T11:15:44.557141Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "list_study_notes",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-13T11:15:47.134476Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "read_study_note",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-13T11:15:49.770878Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "search_notes",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-13T11:16:00.341817Z",
+      "stage": "agent_output",
+      "detail": {
+        "key": "t1:note_extractor:t1_extract",
+        "execution_sec": 10.57,
+        "tokens": {
+          "prompt_tokens": 1147,
+          "completion_tokens": 1312,
+          "total_tokens": 2459
+        }
+      }
+    },
+    {
+      "ts": "2026-12-13T11:16:12.649592Z",
+      "stage": "routed",
+      "detail": {
+        "subtask": "t2_tutor",
+        "selected_agent": "concept_tutor",
+        "score": 0.293,
+        "routing_overhead_ms": 0.164,
+        "mode": "dynamic",
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.1408,
+            "breakdown": {
+              "capability_match": 0.275,
+              "cost_norm": 0.0667,
+              "load_norm": 0.05,
+              "total": 0.1408,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.2750 < min_capability 0.60"
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.1517,
+            "breakdown": {
+              "capability_match": 0.375,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.1517,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.3750 < min_capability 0.60"
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": 0.293,
+            "breakdown": {
+              "capability_match": 0.9425,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": 0.293,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": true,
+            "exclusion_reason": ""
+          }
+        ]
+      }
+    },
+    {
+      "ts": "2026-12-13T11:17:13.422416Z",
+      "stage": "agent_output",
+      "detail": {
+        "key": "t1:concept_tutor:t2_tutor",
+        "execution_sec": 52.155,
+        "tokens": {
+          "prompt_tokens": 1199,
+          "completion_tokens": 2054,
+          "total_tokens": 3253
+        }
+      }
+    },
+    {
+      "ts": "2026-12-13T11:17:21.855025Z",
+      "stage": "routed",
+      "detail": {
+        "subtask": "t3_quiz",
+        "selected_agent": "quiz_tracker",
+        "score": 0.4847,
+        "routing_overhead_ms": 0.163,
+        "mode": "dynamic",
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.0958,
+            "breakdown": {
+              "capability_match": 0.2,
+              "cost_norm": 0.0667,
+              "load_norm": 0.05,
+              "total": 0.0958,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.2000 < min_capability 0.60"
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.4847,
+            "breakdown": {
+              "capability_match": 0.93,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.4847,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": true,
+            "exclusion_reason": ""
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": -0.0525,
+            "breakdown": {
+              "capability_match": 0.3667,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": -0.0525,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.3667 < min_capability 0.60"
+          }
+        ]
+      }
+    },
+    {
+      "ts": "2026-12-13T11:17:33.311197Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "get_weak_topics",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-13T11:17:35.860844Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "record_quiz_result",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-13T11:17:38.500924Z",
+      "stage": "mcp_tool",
+      "detail": {
+        "turn": 1,
+        "tool": "get_topic_stats",
+        "ok": true,
+        "transport": "stdio"
+      }
+    },
+    {
+      "ts": "2026-12-13T11:18:06.577606Z",
+      "stage": "agent_output",
+      "detail": {
+        "key": "t1:quiz_tracker:t3_quiz",
+        "execution_sec": 28.072,
+        "tokens": {
+          "prompt_tokens": 1200,
+          "completion_tokens": 2558,
+          "total_tokens": 3758
+        }
+      }
+    }
+  ],
+  "agent_outputs": {
+    "t1:note_extractor:t1_extract": "**Key Facts: Dynamic Programming**\n\n1. **Optimal substructure & overlapping subproblems** – a problem is DP‑worthy when an optimal solution contains optimal solutions of its subproblems and the same subproblems recur many times.  \n2. **Two implementation flavors** – *top‑down* (memoization: recursion + cache) vs *bottom‑up* (tabulation: iterative fill of a table).  \n3. **1D DP pattern** – e.g., *Climbing Stairs*: `dp[i] = dp[i‑1] + dp[i‑2]` with `dp[1]=1, dp[2]=2`; time O(n), space O(n) or O(1) using rolling variables.  \n4. **0/1 Knapsack** – each item is either *included* or *excluded*; binary decision at every step.  \n5. **Unbounded Knapsack / Coin Change** – items may be reused unlimited times; transition adds the same item again.  \n6. **2D string DP** – *LCS* and *Edit Distance* build a matrix where `dp[i][j]` depends on `dp[i‑1][j]`, `dp[i][j‑1]`, and possibly `dp[i‑1][j‑1]`.  \n7. **Interval DP** – *Matrix Chain Multiplication* chooses optimal parenthesization by evaluating sub‑intervals `[i…k]` and `[k+1…j]`.  \n8. **Core components** – *state definition*, *transition recurrence*, *base cases*, *complexity analysis* (time = #states × transition cost), and *space optimization* (rolling vars, compressing rows).  \n\n---\n\n### Exam focus\n- Identify whether a problem has **optimal substructure** and **overlapping subproblems**; if both hold, decide between memoization or tabulation.  \n- Recognize the pattern (1D, 0/1 knapsack, unbounded, LCS/Edit, interval) and write the correct **state** and **transition** in one line.  \n- Always state the **base case(s)** and note how to reduce space with **rolling variables** or compressed rows.  \n- For 2D DP, remember the three possible predecessor cells and the order of iteration (increasing `i` and `j`).  \n- Practice drawing the DP table for a small example (e.g., Fibonacci or a 3‑item knapsack) to verify the recurrence and complexity.",
+    "t1:concept_tutor:t2_tutor": "# Dynamic Programming — Deep Exam Prep\n\n---\n\n## Intuition\n\n**DP = \"smart recursion with memory.\"**  \nWhen a problem has **optimal substructure** (optimal solution builds from optimal sub-solutions) and **overlapping subproblems** (same subproblems repeat), naive recursion recomputes exponentially. DP stores each subproblem's answer once → polynomial time.\n\nTwo equivalent styles:\n| Style | Mental model | When it shines |\n|-------|--------------|----------------|\n| **Top-down (memoization)** | \"Solve big problem by asking for smaller answers, cache them\" | Natural recursive thinking; sparse state space |\n| **Bottom-up (tabulation)** | \"Fill table from smallest subproblems upward\" | Dense state space; easy space optimization; no recursion overhead |\n\n**State definition is the creative act** — everything else (transition, base cases, order) follows mechanically.\n\n---\n\n## Formal View\n\n### General Template\n```\nState:     dp[i] = answer for subproblem of size i (or (i,j), (l,r), …)\nTransition: dp[i] = combine(dp[smaller states])\nBase:      dp[smallest] = known values\nAnswer:    dp[target]\n```\n\n### Complexity Cheatsheet\n| Pattern | State dim | Time | Space (naive) | Space (optimized) |\n|---------|-----------|------|---------------|-------------------|\n| 1D DP (Fib, Stairs, House Robber) | 1 | O(n) | O(n) | O(1) rolling vars |\n| 0/1 Knapsack | 2 (i, w) | O(nW) | O(nW) | O(W) 1D array, iterate w **downward** |\n| Unbounded Knapsack / Coin Change | 2 (i, w) | O(nW) | O(nW) | O(W) 1D array, iterate w **upward** |\n| LCS / Edit Distance | 2 (i, j) | O(mn) | O(mn) | O(min(m,n)) rolling rows |\n| Interval DP (Matrix Chain) | 2 (l, r) | O(n³) | O(n²) | — |\n\n---\n\n## Worked Example: 0/1 Knapsack (Bottom-Up, Space-Optimized)\n\n**Problem**: n items, each with weight `w[i]`, value `v[i]`. Capacity `W`. Maximize total value, each item used at most once.\n\n### Step-by-Step\n\n1. **State definition**  \n   `dp[w] = max value achievable with capacity exactly w` (after processing some prefix of items).\n\n2. **Initialization**  \n   `dp[0…W] = 0` — with 0 items, value is 0 for any capacity.\n\n3. **Process items one by one**  \n   For each item `i = 1…n`:\n   - For `w = W … w[i]` (**descending!**):\n     ```\n     dp[w] = max(dp[w], dp[w - w[i]] + v[i])\n     ```\n     - `dp[w]` = skip item i (old value)\n     - `dp[w - w[i]] + v[i]` = take item i (uses previous row's value at reduced capacity)\n\n4. **Why descending?**  \n   Guarantees `dp[w - w[i]]` still holds the value **before** item i was considered → enforces 0/1 (no reuse).\n\n5. **Answer**  \n   `max(dp[0…W])` or simply `dp[W]` if we define \"capacity up to w\".\n\n### Concrete Trace\n```\nItems: (w=2,v=3), (w=3,v=4), (w=4,v=5), W=5\ndp init: [0,0,0,0,0,0]\n\nItem 1 (2,3): w=5→2\n  w=5: max(0, dp[3]+3=3) = 3\n  w=4: max(0, dp[2]+3=3) = 3\n  w=3: max(0, dp[1]+3=3) = 3\n  w=2: max(0, dp[0]+3=3) = 3\ndp = [0,0,3,3,3,3]\n\nItem 2 (3,4): w=5→3\n  w=5: max(3, dp[2]+4=7) = 7  ← take both items\n  w=4: max(3, dp[1]+4=4) = 4\n  w=3: max(3, dp[0]+4=4) = 4\ndp = [0,0,3,4,4,7]\n\nItem 3 (4,5): w=5→4\n  w=5: max(7, dp[1]+5=5) = 7\n  w=4: max(4, dp[0]+5=5) = 5\ndp = [0,0,3,4,5,7]\n\nAnswer = 7 (items 1+2)\n```\n\n---\n\n## Pitfalls (Exam Traps)\n\n| Trap | Symptom | Fix |\n|------|---------|-----|\n| **Wrong loop direction in 0/1 Knapsack** | Accidentally allows item reuse → becomes unbounded | **Descending** w for 0/1; **ascending** for unbounded |\n| **Off-by-one in base cases** | `dp[0]` vs `dp[1]` confusion (e.g., Climbing Stairs: `dp[1]=1, dp[2]=2`) | Write first 3 values by hand; verify recurrence produces them |\n| **State too coarse** | \"dp[i] = max profit up to day i\" misses \"holding stock\" vs \"not holding\" | Add dimension: `dp[i][0/1]` |\n| **Space optimization breaks dependency** | Rolling array used but transition needs `dp[i-2][j-1]` not just previous row | Check data dependencies before compressing |\n| **Ignoring \"no solution\" states** | Coin Change: `dp[amt] = min(dp[amt], dp[amt-coin]+1)` but `dp[amt-coin]` might be INF | Initialize `dp[0]=0`, others `INF`; skip if `dp[amt-coin]==INF` |\n| **Interval DP length loop order** | `for l in 1..n: for r in l..n` → uses unfilled `dp[l+1][r-1]` | Outer loop = **length** (1→n), inner = start index |\n\n---\n\n## Quick Pattern Recognition Drill\n\n| Problem keywords | Pattern | State |\n|------------------|---------|-------|\n| \"maximum sum of non-adjacent\" | 1D DP (House Robber) | `dp[i] = max(dp[i-1], dp[i-2]+val[i])` |\n| \"each item once, weight limit\" | 0/1 Knapsack | `dp[w]` 1D, descending w |\n| \"unlimited coins, min count\" | Unbounded Knapsack / Coin Change | `dp[amt]` 1D, ascending amt |\n| \"common subsequence / edit ops\" | 2D String DP | `dp[i][j]` = answer for prefixes |\n| \"parenthesization / merge intervals\" | Interval DP | `dp[l][r]`, length order |\n\n---\n\n## Mini-Quiz (Self-Check)\n\n1. **0/1 Knapsack**: Why must the inner weight loop run **downward**? What breaks if it runs upward?\n2. **Coin Change (min coins)**: `dp[0]=0`, `dp[>0]=INF`. Transition: `dp[a] = min(dp[a], dp[a-c]+1)`. If `dp[a-c]` is INF, what happens? How to code safely?\n3. **House Robber**: `dp[i] = max(dp[i-1], dp[i-2]+nums[i])`. Give base cases for `n=1` and `n=2`. Can you do O(1) space?\n4. **LCS**: `dp[i][j]` = LCS length of `A[:i]`, `B[:j]`. Write transition for `A[i-1]==B[j-1]` vs `!=`.\n5. **Matrix Chain**: Dimensions `p[0…n]`. `dp[l][r]` = min scalar multiplications for matrices `l…r`. What is the loop order? Write the transition.\n\n---\n\n**Want me to grade your answers, expand any pattern, or generate more quiz questions?**",
+    "t1:quiz_tracker:t3_quiz": "# Dynamic Programming — Exam Quiz\n\n## Questions\n\n**1. DP suitability & optimal substructure**  \nName the two properties that make a problem suitable for Dynamic Programming. Using *Climbing Stairs* (you may take 1 or 2 steps at a time), explain how the recurrence `dp[i] = dp[i‑1] + dp[i‑2]` demonstrates optimal substructure.\n\n**2. 1D DP: state, transition, base cases, complexity**  \nFor *Climbing Stairs* with `n` steps:  \n(a) Define the DP state `dp[i]`.  \n(b) Write the transition.  \n(c) List the base cases.  \n(d) State the time and space complexity.  \n(e) Explain how to reduce space to O(1).\n\n**3. 0/1 Knapsack vs. Unbounded Knapsack**  \nIn 0/1 Knapsack, each item is either included or excluded. Write the recurrence for `dp[i][w]`, specify the base cases, and state one key difference from Unbounded Knapsack.\n\n**4. Top-down vs. bottom-up**  \nCompare memoization (top-down) and tabulation (bottom-up) using *Fibonacci* as the example. Include one risk of top-down and one benefit of bottom-up.\n\n---\n\n## Answer Key\n\n**1.** Optimal substructure and overlapping subproblems. In Climbing Stairs, the optimal way to reach step `i` is built from optimal ways to reach `i‑1` and `i‑2`; the same sub-steps (e.g., reaching step 3) are reused when computing paths to steps 4 and 5.\n\n**2.**  \n(a) `dp[i]` = number of distinct ways to reach step `i`.  \n(b) `dp[i] = dp[i‑1] + dp[i‑2]`.  \n(c) `dp[1] = 1`, `dp[2] = 2` (equivalently `dp[0] = 1`, `dp[1] = 1` under 0‑based indexing).  \n(d) Time O(n); Space O(n) (or O(1) optimized).  \n(e) Keep only the previous two values in rolling variables instead of storing the full table.\n\n**3.**  \n`dp[i][w] = max(dp[i‑1][w], v_i + dp[i‑1][w‑w_i])` if `w_i ≤ w`, otherwise `dp[i‑1][w]`.  \nBase cases: `dp[0][w] = 0` for all `w` (no items) and `dp[i][0] = 0` for all `i` (zero capacity).  \nKey difference: 0/1 Knapsack uses each item at most once; Unbounded Knapsack allows unlimited reuse of items.\n\n**4.**  \nTop-down: recursive function with a cache; risk = recursion depth / stack overflow on large `n`.  \nBottom-up: iterative table fill; benefit = no recursion overhead and simpler space optimization (e.g., rolling arrays).\n\n---\n\n## Weak focus\n**Transition formulation and base-case identification** — repeated formative misses on transitions/base cases; practice writing `dp[i] = ...` and initializing base cases before attempting space optimization.\n\n---\n\n## Mastery tracking\n- **Topic:** Dynamic Programming  \n- **Current mastery:** 0.0 (pre-quiz)  \n- **Action:** Record quiz attempts and correctness; prioritize remediation on transitions and base cases before the exam."
+  },
+  "tool_traces": [
+    {
+      "tool": "decompose_task",
+      "turn": 1,
+      "result": {
+        "n": 3
+      }
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "56ceba9d5c87",
+          "session_id": "1e67985485",
+          "from_agent": "orchestrator",
+          "to_agent": "*",
+          "kind": "broadcast",
+          "content": "Turn 1 goal: Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+          "related_subtask": "",
+          "read": false,
+          "ts": "2026-12-13T11:15:28.659527Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "select_agent",
+      "transport": "stdio",
+      "result": {
+        "subtask_id": "t1_extract",
+        "selected_agent_id": "note_extractor",
+        "mode": "dynamic",
+        "score": 0.5378,
+        "breakdown": {
+          "capability_match": 0.9367,
+          "cost_norm": 0.0667,
+          "load_norm": 0.05,
+          "total": 0.5378,
+          "w_cap": 0.6,
+          "w_cost": 0.25,
+          "w_load": 0.15
+        },
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.5378,
+            "breakdown": {
+              "capability_match": 0.9367,
+              "cost_norm": 0.0667,
+              "load_norm": 0.05,
+              "total": 0.5378,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": true,
+            "exclusion_reason": ""
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.1167,
+            "breakdown": {
+              "capability_match": 0.3167,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.1167,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.3167 < min_capability 0.60"
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": -0.0225,
+            "breakdown": {
+              "capability_match": 0.4167,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": -0.0225,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.4167 < min_capability 0.60"
+          }
+        ],
+        "routing_overhead_ms": 0.158,
+        "reason": "dynamic: 0.6*cap=0.94 -0.25*cost=0.07 -0.15*load=0.05 → note_extractor (0.538)",
+        "used_capability_fallback": false,
+        "min_capability": 0.6
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "28dea53d2b10",
+          "session_id": "1e67985485",
+          "from_agent": "orchestrator",
+          "to_agent": "note_extractor",
+          "kind": "assignment",
+          "content": "Assigned subtask `t1_extract`: Parse/summarize notes and extract key facts on Dynamic Programming. Required skills: parsing, summarization, fact_extraction.",
+          "related_subtask": "t1_extract",
+          "read": false,
+          "ts": "2026-12-13T11:15:37.131176Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "read_inbox",
+        "agent": "note_extractor",
+        "messages": []
+      },
+      "turn": 1
+    },
+    {
+      "tool": "list_study_notes",
+      "transport": "stdio",
+      "result": "dynamic_programming.md\ngraph_algorithms.md\noperating_systems_deadlocks.md\nprobability_bayes_theorem.md",
+      "turn": 1
+    },
+    {
+      "tool": "read_study_note",
+      "transport": "stdio",
+      "result": "# Dynamic Programming — Lecture Notes\n\n## Core Idea\nDynamic Programming (DP) solves overlapping subproblems by storing intermediate\nresults (memoization / tabulation) instead of recomputing them.\n\n**When to use DP**\n- Optimal substructure: optimal solution contains optimal solutions of subproblems\n- Overlapping subproblems: the same smaller problems appear many times\n\n## Two Flavors\n| Style | Direction | Pattern |\n|-------|-----------|---------|\n| Top-down (memoization) | Recursion + cache | `dp[state] = f(substates)` |\n| Bottom-up (tabulation) | Iterative fill | loop over increasing sizes |\n\n## Classic Patterns\n1. **1D DP** — Fibonacci, Climbing Stairs, House Robber\n2. **0/1 Knapsack** — include / exclude item decisions\n3. **Unbounded Knapsack / Coin Change** — unlimited reuse\n4. **LCS / Edit Distance** — 2D string DP\n5. **Interval DP** — Matrix Chain Multiplication\n\n## Climbing Stairs\n```\ndp[i] = dp[i-1] + dp[i-2]\ndp[1] = 1, dp[2] = 2\nTime O(n), Space O(n) or O(1) with rolling vars\n```\n\n## Exam Checklist\n- State definition · Transition · Base cases · Complexity · Space optimization\n\n## Pitfalls\nWrong state definition, missing base cases, off-by-one, treating independent subproblems as DP.\n",
+      "turn": 1
+    },
+    {
+      "tool": "search_notes",
+      "transport": "stdio",
+      "result": "{\n  \"filename\": \"dynamic_programming.md\",\n  \"line\": 1,\n  \"snippet\": \"# Dynamic Programming — Lecture Notes\"\n}\n{\n  \"filename\": \"dynamic_programming.md\",\n  \"line\": 4,\n  \"snippet\": \"Dynamic Programming (DP) solves overlapping subproblems by storing intermediate\"\n}",
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "5b3cebf3897f",
+          "session_id": "1e67985485",
+          "from_agent": "note_extractor",
+          "to_agent": "*",
+          "kind": "handoff",
+          "content": "Completed `t1_extract`: **Key Facts: Dynamic Programming** 1. **Optimal substructure & overlapping subproblems** – a problem is DP‑worthy when an optimal solution contains optimal solutions of its subproblems and the same subproblems recur many",
+          "related_subtask": "t1_extract",
+          "read": false,
+          "ts": "2026-12-13T11:16:04.212462Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "share_fact",
+        "facts": [
+          "Identify whether a problem has **optimal substructure** and **overlapping subproblems**; if both hold, decide between memoization or tabulation."
+        ],
+        "conflicts": 0
+      },
+      "turn": 1
+    },
+    {
+      "tool": "select_agent",
+      "transport": "stdio",
+      "result": {
+        "subtask_id": "t2_tutor",
+        "selected_agent_id": "concept_tutor",
+        "mode": "dynamic",
+        "score": 0.293,
+        "breakdown": {
+          "capability_match": 0.9425,
+          "cost_norm": 1.0,
+          "load_norm": 0.15,
+          "total": 0.293,
+          "w_cap": 0.6,
+          "w_cost": 0.25,
+          "w_load": 0.15
+        },
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.1408,
+            "breakdown": {
+              "capability_match": 0.275,
+              "cost_norm": 0.0667,
+              "load_norm": 0.05,
+              "total": 0.1408,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.2750 < min_capability 0.60"
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.1517,
+            "breakdown": {
+              "capability_match": 0.375,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.1517,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.3750 < min_capability 0.60"
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": 0.293,
+            "breakdown": {
+              "capability_match": 0.9425,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": 0.293,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": true,
+            "exclusion_reason": ""
+          }
+        ],
+        "routing_overhead_ms": 0.164,
+        "reason": "dynamic: 0.6*cap=0.94 -0.25*cost=1.00 -0.15*load=0.15 → concept_tutor (0.293)",
+        "used_capability_fallback": false,
+        "min_capability": 0.6
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "26f7e1201b8d",
+          "session_id": "1e67985485",
+          "from_agent": "orchestrator",
+          "to_agent": "concept_tutor",
+          "kind": "assignment",
+          "content": "Assigned subtask `t2_tutor`: Deep step-by-step explanation / error diagnosis for Dynamic Programming. Required skills: deep_reasoning, step_by_step_explanation, error_diagnosis, code_verification.",
+          "related_subtask": "t2_tutor",
+          "read": false,
+          "ts": "2026-12-13T11:16:16.739663Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "read_inbox",
+        "agent": "concept_tutor",
+        "messages": []
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "bbfffb6a1342",
+          "session_id": "1e67985485",
+          "from_agent": "concept_tutor",
+          "to_agent": "*",
+          "kind": "handoff",
+          "content": "Completed `t2_tutor`: # Dynamic Programming — Deep Exam Prep --- ## Intuition **DP = \"smart recursion with memory.\"** When a problem has **optimal substructure** (optimal solution builds from optimal sub-solutions) and **overlapping subproble",
+          "related_subtask": "t2_tutor",
+          "read": false,
+          "ts": "2026-12-13T11:17:17.314230Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "select_agent",
+      "transport": "stdio",
+      "result": {
+        "subtask_id": "t3_quiz",
+        "selected_agent_id": "quiz_tracker",
+        "mode": "dynamic",
+        "score": 0.4847,
+        "breakdown": {
+          "capability_match": 0.93,
+          "cost_norm": 0.2333,
+          "load_norm": 0.1,
+          "total": 0.4847,
+          "w_cap": 0.6,
+          "w_cost": 0.25,
+          "w_load": 0.15
+        },
+        "candidates": [
+          {
+            "agent_id": "note_extractor",
+            "score": 0.0958,
+            "breakdown": {
+              "capability_match": 0.2,
+              "cost_norm": 0.0667,
+              "load_norm": 0.05,
+              "total": 0.0958,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.2000 < min_capability 0.60"
+          },
+          {
+            "agent_id": "quiz_tracker",
+            "score": 0.4847,
+            "breakdown": {
+              "capability_match": 0.93,
+              "cost_norm": 0.2333,
+              "load_norm": 0.1,
+              "total": 0.4847,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": true,
+            "exclusion_reason": ""
+          },
+          {
+            "agent_id": "concept_tutor",
+            "score": -0.0525,
+            "breakdown": {
+              "capability_match": 0.3667,
+              "cost_norm": 1.0,
+              "load_norm": 0.15,
+              "total": -0.0525,
+              "w_cap": 0.6,
+              "w_cost": 0.25,
+              "w_load": 0.15
+            },
+            "eligible": false,
+            "exclusion_reason": "capability 0.3667 < min_capability 0.60"
+          }
+        ],
+        "routing_overhead_ms": 0.163,
+        "reason": "dynamic: 0.6*cap=0.93 -0.25*cost=0.23 -0.15*load=0.10 → quiz_tracker (0.485)",
+        "used_capability_fallback": false,
+        "min_capability": 0.6
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "a666103333cb",
+          "session_id": "1e67985485",
+          "from_agent": "orchestrator",
+          "to_agent": "quiz_tracker",
+          "kind": "assignment",
+          "content": "Assigned subtask `t3_quiz`: Generate quiz and update mastery tracking for Dynamic Programming. Required skills: quiz_generation, mastery_tracking, structured_qa.",
+          "related_subtask": "t3_quiz",
+          "read": false,
+          "ts": "2026-12-13T11:17:25.858515Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "read_inbox",
+        "agent": "quiz_tracker",
+        "messages": []
+      },
+      "turn": 1
+    },
+    {
+      "tool": "get_weak_topics",
+      "transport": "stdio",
+      "result": "{\n  \"topic\": \"Dynamic Programming\",\n  \"attempts\": 77,\n  \"correct_count\": 0,\n  \"accuracy\": 0.0,\n  \"weakness_notes\": \"Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases\"\n}\n{\n  \"topic\": \"Graph Algorithms\",\n  \"attempts\": 45,\n  \"correct_count\": 0,\n  \"accuracy\": 0.0,\n  \"weakness_notes\": \"formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases\"\n}\n{\n  \"topic\": \"Bayes Theorem\",\n  \"attempts\": 21,\n  \"correct_count\": 0,\n  \"accuracy\": 0.0,\n  \"weakness_notes\": \"formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases\"\n}\n{\n  \"topic\": \"Operating Systems Deadlocks\",\n  \"attempts\": 25,\n  \"correct_count\": 0,\n  \"accuracy\": 0.0,\n  \"weakness_notes\": \"formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases\"\n}",
+      "turn": 1
+    },
+    {
+      "tool": "record_quiz_result",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "topic": "Dynamic Programming",
+        "attempts": 78,
+        "correct_count": 0,
+        "accuracy": 0.0,
+        "weakness_notes": "Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases"
+      },
+      "turn": 1
+    },
+    {
+      "tool": "get_topic_stats",
+      "transport": "stdio",
+      "result": {
+        "topic": "Dynamic Programming",
+        "attempts": 78,
+        "correct_count": 0,
+        "accuracy": 0.0,
+        "weakness_notes": "Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | Demo formative miss on transition / base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases | formative miss — transitions/base cases"
+      },
+      "turn": 1
+    },
+    {
+      "tool": "collaborate_agents",
+      "transport": "stdio",
+      "result": {
+        "ok": true,
+        "action": "post_message",
+        "message": {
+          "message_id": "f44e3274ddb2",
+          "session_id": "1e67985485",
+          "from_agent": "quiz_tracker",
+          "to_agent": "*",
+          "kind": "handoff",
+          "content": "Completed `t3_quiz`: # Dynamic Programming — Exam Quiz ## Questions **1. DP suitability & optimal substructure** Name the two properties that make a problem suitable for Dynamic Programming. Using *Climbing Stairs* (you may take 1 or 2 steps",
+          "related_subtask": "t3_quiz",
+          "read": false,
+          "ts": "2026-12-13T11:18:10.567762Z"
+        }
+      },
+      "turn": 1
+    },
+    {
+      "tool": "aggregate_results",
+      "transport": "stdio",
+      "result": {
+        "kind": "study_guide",
+        "answer": "# Dynamic Programming — Personalized Study Guide\n\n**Your goal:** Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me\n\n## 1. Big picture\nDynamic Programming (DP) solves problems with **overlapping subproblems** and **optimal substructure** by storing answers instead of recomputing them.\n\n## 2. Must-know facts\n- Optimal substructure: optimal solution contains optimal solutions of subproblems\n- Overlapping subproblems: the same smaller problems appear many times\n- **1D DP** — Fibonacci, Climbing Stairs, House Robber\n- **0/1 Knapsack** — include / exclude item decisions\n- **Unbounded Knapsack / Coin Change** — unlimited reuse\n- **LCS / Edit Distance** — 2D string DP\n- **Interval DP** — Matrix Chain Multiplication\n- State definition · Transition · Base cases · Complexity · Space optimization\n- **Key Facts: Dynamic Programming**\n- 2. **Two implementation flavors** – *top‑down* (memoization: recursion + cache) vs *bottom‑up* (tabulation: iterative fill of a table).\n- 3. **1D DP pattern** – e.g., *Climbing Stairs*: `dp[i] = dp[i‑1] + dp[i‑2]` with `dp[1]=1, dp[2]=2`; time O(n), space O(n) or O(1) using rolling variables.\n- 4. **0/1 Knapsack** – each item is either *included* or *excluded*; binary decision at every step.\n\n## 3. Concept deep-dive\n# Dynamic Programming — Deep Exam Prep\n\n---\n\n## Intuition\n\n**DP = \"smart recursion with memory.\"**  \nWhen a problem has **optimal substructure** (optimal solution builds from optimal sub-solutions) and **overlapping subproblems** (same subproblems repeat), naive recursion recomputes exponentially. DP stores each subproblem's answer once → polynomial time.\n\nTwo equivalent styles:\n| Style | Mental model | When it shines |\n|-------|--------------|----------------|\n| **Top-down (memoization)** | \"Solve big problem by asking for smaller answers, cache them\" | Natural recursive thinking; sparse state space |\n| **Bottom-up (tabulation)** | \"Fill table from smallest subproblems upward\" | Dense state space; easy space optimization; no recursion overhead |\n\n**State definition is the creative act** — everything else (transition, base cases, order) follows mechanically.\n\n---\n\n## Formal View\n\n### General Template\n```\nState:     dp[i] = answer for subproblem of size i (or (i,j), (l,r), …)\nTransition: dp[i] = combine(dp[smaller states])\nBase:      dp[smallest] = known values\nAnswer:    dp[target]\n```\n\n### Complexity Cheatsheet\n| Pattern | State dim | Time | Space (naive) | Space (optimized) |\n|---------|-----------|------|---------------|-------------------|\n| 1D DP (Fib, Stairs, House Robber) | 1 | O(n) | O(n) | O(1) rolling vars |\n| 0/1 Knapsack | 2 (i, w) | O(nW) | O(nW) | O(W) 1D array, iterate w **downward** |\n| Unbounded Knapsack / Coin Change | 2 (i, w) | O(nW) | O(nW) | O(W) 1D array, iterate w **upward** |\n| LCS / Edit Distance | 2 (i, j) | O(mn) | O(mn) | O(min(m,n)) rolling rows |\n| Interval DP (Matrix Chain) | 2 (l, r) | O(n³) | O(n²) | — |\n\n---\n\n## Worked Example: 0/1 Knapsack (Bottom-Up, Space-Optimized)\n\n**Problem**: n items, each with weight `w[i]`, value `v[i]`. Capacity `W`. Maximize total value, each item used at most once.\n\n### Step-by-Step\n\n1. **State definition**  \n   `dp[w] = max value achievable with capacity exactly w` (after processing some prefix of items).\n\n2. **Initialization**  \n   `dp[0…W] = 0` — with 0 items, value is 0 for any capacity.\n\n3. **Process items one by one**  \n   For each item `i = 1…n`:\n   - For `w = W … w[i]` (**descending!**):\n     ```\n     dp[w] = max(dp[w], dp[w - w[i]] + v[i])\n     ```\n     - `dp[w]` = skip item i (old value)\n     - `dp[w - w[i]] + v[i]` = take item i (uses previous row's value at reduced capacity)\n\n4. **Why descending?**  \n   Guarantees `dp[w - w[i]]` still holds the value **before** item i was considere\n\n## 4. Practice quiz\nTry these without notes, then check the answers:\n\n**Q1.** When should you prefer DP over plain recursion?\n*Answer:* When subproblems overlap and reappear often.\n\n**Q2.** Write the climbing-stairs recurrence.\n*Answer:* dp[i]=dp[i-1]+dp[i-2], dp[1]=1, dp[2]=2.\n\n**Q3.** Name one common DP pitfall.\n*Answer:* Wrong state definition → unusable transitions / missing base cases.\n\n**Q4.** Memoization vs tabulation?\n*Answer:* Memoization = recursion+cache; tabulation = iterative fill.\n\n## Weak focus\n\n## 5. Focus next (weak spots)\nDynamic Programming\n\n### Mastery snapshot\n- **Dynamic Programming:** 0% accuracy\n\n## 6. Exam checklist\n- [ ] State definition in plain English\n- [ ] Transition / recurrence\n- [ ] Base cases\n- [ ] Time & space complexity\n- [ ] Space optimization (rolling array) if asked\n\n_Sources: note `dynamic_programming.md` · MCP tools: `decompose_task`, `collaborate_agents`, `select_agent`, `list_study_notes`, `read_study_note`, `search_notes`, `get_weak_topics`, `record_quiz_result`, `get_topic_stats` · shared facts: 16_\n\n---\n*Generated by Study Coach · session `1e67985485` · live mode*",
+        "session_id": "1e67985485",
+        "topic": "Dynamic Programming",
+        "facts_used": 16,
+        "agents_contributed": [
+          "concept_tutor",
+          "note_extractor",
+          "quiz_tracker"
+        ]
+      },
+      "turn": 1
+    }
+  ],
+  "token_usage": {
+    "prompt_tokens": 3546,
+    "completion_tokens": 5924,
+    "total_tokens": 9470
+  },
+  "mock": false,
+  "used_fallback": false,
+  "aggregated_response": "# Dynamic Programming — Personalized Study Guide\n\n**Your goal:** Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me\n\n## 1. Big picture\nDynamic Programming (DP) solves problems with **overlapping subproblems** and **optimal substructure** by storing answers instead of recomputing them.\n\n## 2. Must-know facts\n- Optimal substructure: optimal solution contains optimal solutions of subproblems\n- Overlapping subproblems: the same smaller problems appear many times\n- **1D DP** — Fibonacci, Climbing Stairs, House Robber\n- **0/1 Knapsack** — include / exclude item decisions\n- **Unbounded Knapsack / Coin Change** — unlimited reuse\n- **LCS / Edit Distance** — 2D string DP\n- **Interval DP** — Matrix Chain Multiplication\n- State definition · Transition · Base cases · Complexity · Space optimization\n- **Key Facts: Dynamic Programming**\n- 2. **Two implementation flavors** – *top‑down* (memoization: recursion + cache) vs *bottom‑up* (tabulation: iterative fill of a table).\n- 3. **1D DP pattern** – e.g., *Climbing Stairs*: `dp[i] = dp[i‑1] + dp[i‑2]` with `dp[1]=1, dp[2]=2`; time O(n), space O(n) or O(1) using rolling variables.\n- 4. **0/1 Knapsack** – each item is either *included* or *excluded*; binary decision at every step.\n\n## 3. Concept deep-dive\n# Dynamic Programming — Deep Exam Prep\n\n---\n\n## Intuition\n\n**DP = \"smart recursion with memory.\"**  \nWhen a problem has **optimal substructure** (optimal solution builds from optimal sub-solutions) and **overlapping subproblems** (same subproblems repeat), naive recursion recomputes exponentially. DP stores each subproblem's answer once → polynomial time.\n\nTwo equivalent styles:\n| Style | Mental model | When it shines |\n|-------|--------------|----------------|\n| **Top-down (memoization)** | \"Solve big problem by asking for smaller answers, cache them\" | Natural recursive thinking; sparse state space |\n| **Bottom-up (tabulation)** | \"Fill table from smallest subproblems upward\" | Dense state space; easy space optimization; no recursion overhead |\n\n**State definition is the creative act** — everything else (transition, base cases, order) follows mechanically.\n\n---\n\n## Formal View\n\n### General Template\n```\nState:     dp[i] = answer for subproblem of size i (or (i,j), (l,r), …)\nTransition: dp[i] = combine(dp[smaller states])\nBase:      dp[smallest] = known values\nAnswer:    dp[target]\n```\n\n### Complexity Cheatsheet\n| Pattern | State dim | Time | Space (naive) | Space (optimized) |\n|---------|-----------|------|---------------|-------------------|\n| 1D DP (Fib, Stairs, House Robber) | 1 | O(n) | O(n) | O(1) rolling vars |\n| 0/1 Knapsack | 2 (i, w) | O(nW) | O(nW) | O(W) 1D array, iterate w **downward** |\n| Unbounded Knapsack / Coin Change | 2 (i, w) | O(nW) | O(nW) | O(W) 1D array, iterate w **upward** |\n| LCS / Edit Distance | 2 (i, j) | O(mn) | O(mn) | O(min(m,n)) rolling rows |\n| Interval DP (Matrix Chain) | 2 (l, r) | O(n³) | O(n²) | — |\n\n---\n\n## Worked Example: 0/1 Knapsack (Bottom-Up, Space-Optimized)\n\n**Problem**: n items, each with weight `w[i]`, value `v[i]`. Capacity `W`. Maximize total value, each item used at most once.\n\n### Step-by-Step\n\n1. **State definition**  \n   `dp[w] = max value achievable with capacity exactly w` (after processing some prefix of items).\n\n2. **Initialization**  \n   `dp[0…W] = 0` — with 0 items, value is 0 for any capacity.\n\n3. **Process items one by one**  \n   For each item `i = 1…n`:\n   - For `w = W … w[i]` (**descending!**):\n     ```\n     dp[w] = max(dp[w], dp[w - w[i]] + v[i])\n     ```\n     - `dp[w]` = skip item i (old value)\n     - `dp[w - w[i]] + v[i]` = take item i (uses previous row's value at reduced capacity)\n\n4. **Why descending?**  \n   Guarantees `dp[w - w[i]]` still holds the value **before** item i was considere\n\n## 4. Practice quiz\nTry these without notes, then check the answers:\n\n**Q1.** When should you prefer DP over plain recursion?\n*Answer:* When subproblems overlap and reappear often.\n\n**Q2.** Write the climbing-stairs recurrence.\n*Answer:* dp[i]=dp[i-1]+dp[i-2], dp[1]=1, dp[2]=2.\n\n**Q3.** Name one common DP pitfall.\n*Answer:* Wrong state definition → unusable transitions / missing base cases.\n\n**Q4.** Memoization vs tabulation?\n*Answer:* Memoization = recursion+cache; tabulation = iterative fill.\n\n## Weak focus\n\n## 5. Focus next (weak spots)\nDynamic Programming\n\n### Mastery snapshot\n- **Dynamic Programming:** 0% accuracy\n\n## 6. Exam checklist\n- [ ] State definition in plain English\n- [ ] Transition / recurrence\n- [ ] Base cases\n- [ ] Time & space complexity\n- [ ] Space optimization (rolling array) if asked\n\n_Sources: note `dynamic_programming.md` · MCP tools: `decompose_task`, `collaborate_agents`, `select_agent`, `list_study_notes`, `read_study_note`, `search_notes`, `get_weak_topics`, `record_quiz_result`, `get_topic_stats` · shared facts: 16_\n\n---\n*Generated by Study Coach · session `1e67985485` · live mode*",
+  "schedule_waves": [
+    [
+      "t1_extract"
+    ],
+    [
+      "t2_tutor",
+      "t3_quiz"
+    ]
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "user": "Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me",
+      "assistant": "# Dynamic Programming — Personalized Study Guide\n\n**Your goal:** Prepare me for tomorrow's Dynamic Programming exam: extract key facts, teach deeply, then quiz me\n\n## 1. Big picture\nDynamic Programming (DP) solves problems with **overlapping subproblems** and **optimal substructure** by storing answers instead of recomputing them.\n\n## 2. Must-know facts\n- Optimal substructure: optimal solution contains optimal solutions of subproblems\n- Overlapping subproblems: the same smaller problems appear many times\n- **1D DP** — Fibonacci, Climbing Stairs, House Robber\n- **0/1 Knapsack** — include / exclude item decisions\n- **Unbounded Knapsack / Coin Change** — unlimited reuse\n- **LCS / Edit Distance** — 2D string DP\n- **Interval DP** — Matrix Chain Multiplication\n- State definition · Transition · Base cases · Complexity · Space optimization\n- **Key Facts: Dynamic Programming**\n- 2. **Two implementation flavors** – *top‑down* (memoization: recursion + cache) vs *bottom‑up* (tabulation: iterative fill of a table).\n- 3. **1D DP pattern** – e.g., *Climbing Stairs*: `dp[i] = dp[i‑1] + dp[i‑2]` with `dp[1]=1, dp[2]=2`; time O(n), space O(n) or O(1) using rolling variables.\n- 4. **0/1 Knapsack** – each item is either *included* or *excluded*; binary decision at every step.\n\n## 3. Concept deep-dive\n# Dynamic Programming — Deep Exam Prep\n\n---\n\n## Intuition\n\n**DP = \"smart recursion with memory.\"**  \nWhen a problem has **optimal substructure** (optimal solution builds from optimal sub-solutions) and **overlapping subproblems** (same subproblems repeat), naive recursion recomputes exponentially. DP stores each subproblem's answer once → polynomial time.\n\nTwo equivalent styles:\n| Style | Mental model | When it shines |\n|-------|--------------|----------------|\n| **Top-down (memoization)** | \"Solve big problem by asking for smaller answers, cache them\" | Natural recursive thinking; sparse state space |\n| **Bottom-up (tabulation)** | \"Fill table from smallest subproblems upward\" | Dense state space; easy space optimization; no recursion overhead |\n\n**State definition is the creative act** — everything else (transition, base cases, order) follows mechanically.\n\n---\n\n## Formal View\n\n### General Template\n```\nState:     dp[i] = answer for subproblem of size i (or (i,j), (l,r), …)\nTransition: dp[i] = combine(dp[smaller states])\nBase:      dp[smallest] = known values\nAnswer:    dp[target]\n```\n\n### Complexity Cheatsheet\n| Pattern | State dim | Time | Space (naive) | Space (optimized) |\n|---------|-----------|------|---------------|-------------------|\n| 1D DP (Fib, Stairs, House Robber) | 1 | O(n) | O(n) | O(1) rolling vars |\n| 0/1 Knapsack | 2 (i, w) | O(nW) | O(nW) | O(W) 1D array, iterate w **downward** |\n| Unbounded Knapsack / Coin Change | 2 (i, w) | O(nW) | O(nW) | O(W) 1D array, iterate w **upward** |\n| LCS / Edit Distance | 2 (i, j) | O(mn) | O(mn) | O(min(m,n)) rolling rows |\n| Interval DP (Matrix Chain) | 2 (l, r) | O(n³) | O(n²) | — |\n\n---\n\n## Worked Example: 0/1 Knapsack (Bottom-Up, Space-Optimized)\n\n**Problem**: n items, each with weight `w[i]`, value `v[i]`. Capacity `W`. Maximize total value, each item used at most once.\n\n### Step-by-Step\n\n1. **State definition**  \n   `dp[w] = max value achievable with capacity exactly w` (after processing some prefix of items).\n\n2. **Initialization**  \n   `dp[0…W] = 0` — with 0 items, value is 0 for any capacity.\n\n3. **Process items one by one**  \n   For each item `i = 1…n`:\n   - For `w = W … w[i]` (**descending!**):\n     ```\n     dp[w] = max(dp[w], dp[w - w[i]] + v[i])\n     ```\n     - `dp[w]` = skip item i (old value)\n     - `dp[w - w[i]] + v[i]` = take item i (uses previous row's value at reduced capacity)\n\n4. **Why descending?**  \n   Guarantees `dp[w - w[i]]` still holds the value **before** item i was considere\n\n## 4. Practice quiz\nTry these without notes, then check the answers:\n\n**Q1.** When should you prefer DP over plain recursion?\n*Answer:* When subproblems overlap and reappear often.\n\n**Q2.** Write the climbing-stairs recurrence.\n*Answer:* dp[i]=dp[i-1]+dp[i-2], dp[1]=1, dp[2]=2.\n\n**Q3.** Name one common DP pitfall.\n*Answer:* Wrong state definition → unusable transitions / missing base cases.\n\n**Q4.** Memoization vs tabulation?\n*Answer:* Memoization = recursion+cache; tabulation = iterative fill.\n\n## Weak focus\n\n## 5. Focus next (weak spots)\nDynamic Programming\n\n### Mastery snapshot\n- **Dynamic Programming:** 0% accuracy\n\n## 6. Exam checklist\n- [ ] State definition in plain English\n- [ ] Transition / recurrence\n- [ ] Base cases\n- [ ] Time & space complexity\n- [ ] Space optimization (rolling array) if asked\n\n_Sources: note `dynamic_programming.md` · MCP tools: `decompose_task`, `collaborate_agents`, `select_agent`, `list_study_notes`, `read_study_note`, `search_notes`, `get_weak_topics`, `record_quiz_result`, `get_topic_stats` · shared facts: 16_\n\n---\n*Generated by Study Coach · session `1e67985485` · live mode*",
+      "topic": "Dynamic Programming",
+      "agents": [
+        "note_extractor",
+        "concept_tutor",
+        "quiz_tracker"
+      ],
+      "subtasks": [
+        "t1_extract",
+        "t2_tutor",
+        "t3_quiz"
+      ],
+      "facts_carried": 16,
+      "ts": "2026-12-13T11:18:14.945130Z"
+    }
+  ],
+  "turn_index": 1,
+  "note_filename": "dynamic_programming.md"
+}

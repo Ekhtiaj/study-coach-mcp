@@ -31,9 +31,10 @@ from core.conversation import ConversationStore  # noqa: E402
 from core.mcp_bridge import call_mcp_tool  # noqa: E402
 from core.orchestrator import StudyCoachOrchestrator  # noqa: E402
 from core.router import CapabilityRouter  # noqa: E402
-from core.schemas import RoutingMode, Subtask  # noqa: E402
+from core.schemas import AgentProfile, RoutingMode, Subtask  # noqa: E402
 from core.scheduler import schedule_waves  # noqa: E402
 from core.state_store import StateStore  # noqa: E402
+from evaluation.experiments import dynamic_selection_experiment  # noqa: E402
 
 _results: list[tuple[str, bool, str]] = []
 
@@ -104,17 +105,53 @@ def main() -> int:
         f"vectors={len(skill_vectors)}",
     )
 
-    # 1) Dynamic selection under load
-    reg = AgentRegistry(build_default_profiles())
-    reg.get("concept_tutor").current_load = 0.95
-    router = CapabilityRouter(reg, w_cap=0.40, w_cost=0.20, w_load=0.40)
-    st = Subtask(id="x", description="", required_skills=["deep_reasoning", "step_by_step_explanation"])
-    cap = router.route(st, mode=RoutingMode.CAPABILITY_ONLY)
-    dyn = router.route(st, mode=RoutingMode.DYNAMIC)
+    # 1) Dynamic selection under load (dual-eligible synthetic profiles;
+    #    default profiles often admit only one agent above min_capability=0.60)
+    sel = dynamic_selection_experiment()
     check(
         "dynamic selection diverges from capability-only under load",
-        cap.selected_agent_id != dyn.selected_agent_id,
-        f"cap_only={cap.selected_agent_id} dynamic={dyn.selected_agent_id}",
+        sel["selection_changed"],
+        f"cap_only={sel['capability_only_agent']} dynamic={sel['dynamic_agent']}",
+    )
+    check(
+        "load-shift decision is not a capability fallback",
+        not sel.get("dynamic_used_capability_fallback", True),
+        str(sel.get("dynamic_reason")),
+    )
+
+    # 1b) Below-threshold agents are excluded even when cheap/idle
+    thr_reg = AgentRegistry(
+        [
+            AgentProfile(
+                agent_id="expert",
+                role_title="expert",
+                model="t",
+                api_key_env="K",
+                base_url_env="B",
+                system_prompt="t",
+                skills={"deep_reasoning": 0.95},
+                cost_per_1k_tokens=1.5,
+                current_load=0.8,
+            ),
+            AgentProfile(
+                agent_id="cheap",
+                role_title="cheap",
+                model="t",
+                api_key_env="K",
+                base_url_env="B",
+                system_prompt="t",
+                skills={"deep_reasoning": 0.40},
+                cost_per_1k_tokens=0.05,
+                current_load=0.0,
+            ),
+        ]
+    )
+    thr_router = CapabilityRouter(thr_reg, min_capability=0.60)
+    thr = thr_router.route(Subtask(id="x", description="", required_skills=["deep_reasoning"]))
+    check(
+        "below-threshold cheap agent excluded",
+        thr.selected_agent_id == "expert" and not thr.used_capability_fallback,
+        thr.reason,
     )
 
     # 2) Conflict detection
@@ -135,9 +172,19 @@ def main() -> int:
         str([[st.id for st in w] for w in waves]),
     )
 
-    # 4) Multi-turn context retention
+    # 4) Multi-turn context retention + load release after execution
     orch = StudyCoachOrchestrator(mock=True, note_filename="dynamic_programming.md")
+    loads_before = {a.agent_id: a.current_load for a in orch.registry.all()}
     s1 = orch.run("Summarize my DP notes and teach memoization vs tabulation", topic="Dynamic Programming")
+    loads_after = {a.agent_id: a.current_load for a in orch.registry.all()}
+    load_ok = all(
+        abs(loads_before[k] - loads_after[k]) < 1e-6 for k in loads_before
+    )
+    check(
+        "in-flight load released after successful run",
+        load_ok,
+        f"before={loads_before} after={loads_after}",
+    )
     first_answer = s1.aggregated_response  # continue_ mutates the same state object
     first_msg_count = len(s1.agent_messages)
     first_tools = {t.get("tool") for t in s1.tool_traces if t.get("tool")}

@@ -45,6 +45,7 @@ class StudyCoachOrchestrator:
         w_cap: float = 0.60,
         w_cost: float = 0.25,
         w_load: float = 0.15,
+        min_capability: float = 0.60,
     ) -> None:
         if isinstance(routing_mode, str):
             if routing_mode in {"dynamic_full", "full_dynamic"}:
@@ -56,12 +57,20 @@ class StudyCoachOrchestrator:
         self.w_cap = w_cap
         self.w_cost = w_cost
         self.w_load = w_load
+        self.min_capability = min_capability
         self.routing_mode = routing_mode
+        # In-flight workload reservation; must match release in finally.
+        self._load_delta = 0.18
         self.store = StateStore()
         self.bus = AgentMessageBus()
         self.registry = AgentRegistry(build_default_profiles())
         self.router = CapabilityRouter(
-            self.registry, mode=routing_mode, w_cap=w_cap, w_cost=w_cost, w_load=w_load
+            self.registry,
+            mode=routing_mode,
+            w_cap=w_cap,
+            w_cost=w_cost,
+            w_load=w_load,
+            min_capability=min_capability,
         )
         self.executor = AgentExecutor(mock=mock)
 
@@ -218,69 +227,71 @@ class StudyCoachOrchestrator:
         self.store.record_routing(state, decision)
 
         agent = self.registry.get(decision.selected_agent_id)
-        agent.bump_load(0.18)
-
-        await self._mcp_collaborate(
-            state,
-            action="post_message",
-            from_agent="orchestrator",
-            to_agent=agent.agent_id,
-            content=(
-                f"Assigned subtask `{subtask.id}`: {subtask.description}. "
-                f"Required skills: {', '.join(subtask.required_skills)}."
-            ),
-            kind="assignment",
-            related_subtask=subtask.id,
-        )
-        inbox_trace = await self._mcp_collaborate(
-            state,
-            action="read_inbox",
-            from_agent=agent.agent_id,
-            to_agent=agent.agent_id,
-        )
-
-        traces = await self._run_tools(subtask, state, turn)
-        context = self._build_context(subtask, state, traces, history, goal, inbox_trace)
-        result = self.executor.execute(
-            agent,
-            subtask,
-            state,
-            context,
-            traces,
-            question=goal,
-            history=history,
-            followup=is_followup,
-        )
-
-        key = f"t{turn}:{agent.agent_id}:{subtask.id}"
-        self.store.record_output(
-            state, key, result.content, result.tokens, result.execution_sec, agent.agent_id
-        )
-        self.store.add_message(state, "agent", f"[{agent.agent_id}] {result.content[:500]}")
-        if result.fallback_reason:
-            state.used_fallback = True
-        self._absorb(state, subtask, result.content, agent.agent_id)
-
-        preview = re.sub(r"\s+", " ", result.content.strip())[:220]
-        await self._mcp_collaborate(
-            state,
-            action="post_message",
-            from_agent=agent.agent_id,
-            to_agent="*",
-            content=f"Completed `{subtask.id}`: {preview}",
-            kind="handoff",
-            related_subtask=subtask.id,
-        )
-        if "fact_extraction" in subtask.required_skills and state.compressed_facts:
+        load_delta = self._load_delta
+        agent.bump_load(load_delta)
+        try:
             await self._mcp_collaborate(
                 state,
-                action="share_fact",
+                action="post_message",
+                from_agent="orchestrator",
+                to_agent=agent.agent_id,
+                content=(
+                    f"Assigned subtask `{subtask.id}`: {subtask.description}. "
+                    f"Required skills: {', '.join(subtask.required_skills)}."
+                ),
+                kind="assignment",
+                related_subtask=subtask.id,
+            )
+            inbox_trace = await self._mcp_collaborate(
+                state,
+                action="read_inbox",
                 from_agent=agent.agent_id,
-                fact=state.compressed_facts[-1],
+                to_agent=agent.agent_id,
             )
 
-        agent.release_load(0.10)
-        return agent.agent_id, subtask.id
+            traces = await self._run_tools(subtask, state, turn)
+            context = self._build_context(subtask, state, traces, history, goal, inbox_trace)
+            result = self.executor.execute(
+                agent,
+                subtask,
+                state,
+                context,
+                traces,
+                question=goal,
+                history=history,
+                followup=is_followup,
+            )
+
+            key = f"t{turn}:{agent.agent_id}:{subtask.id}"
+            self.store.record_output(
+                state, key, result.content, result.tokens, result.execution_sec, agent.agent_id
+            )
+            self.store.add_message(state, "agent", f"[{agent.agent_id}] {result.content[:500]}")
+            if result.fallback_reason:
+                state.used_fallback = True
+            self._absorb(state, subtask, result.content, agent.agent_id)
+
+            preview = re.sub(r"\s+", " ", result.content.strip())[:220]
+            await self._mcp_collaborate(
+                state,
+                action="post_message",
+                from_agent=agent.agent_id,
+                to_agent="*",
+                content=f"Completed `{subtask.id}`: {preview}",
+                kind="handoff",
+                related_subtask=subtask.id,
+            )
+            if "fact_extraction" in subtask.required_skills and state.compressed_facts:
+                await self._mcp_collaborate(
+                    state,
+                    action="share_fact",
+                    from_agent=agent.agent_id,
+                    fact=state.compressed_facts[-1],
+                )
+            return agent.agent_id, subtask.id
+        finally:
+            # Release the same reserved workload after success, failure, or exception.
+            agent.release_load(load_delta)
 
     def compare_modes(self, goal: str, topic: str | None = None) -> dict[str, Any]:
         plan = self.decomposer.decompose(goal, topic_hint=topic)
@@ -315,6 +326,7 @@ class StudyCoachOrchestrator:
         self, subtask: Subtask, state: SharedStudyState, *, subtask_index: int
     ) -> RoutingDecision:
         loads = {a.agent_id: a.current_load for a in self.registry.all()}
+        availability = {a.agent_id: a.available for a in self.registry.all()}
         trace = await call_mcp_tool(
             "select_agent",
             {
@@ -323,7 +335,9 @@ class StudyCoachOrchestrator:
                 "w_cap": self.w_cap,
                 "w_cost": self.w_cost,
                 "w_load": self.w_load,
+                "min_capability": self.min_capability,
                 "agent_loads_json": json.dumps(loads),
+                "agent_availability_json": json.dumps(availability),
                 "subtask_index": subtask_index,
             },
         )

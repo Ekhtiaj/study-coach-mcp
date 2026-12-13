@@ -1,4 +1,25 @@
-"""Generate and validate the 40-task benchmark_tasks.json dataset."""
+"""Generate and validate the 40-task benchmark_tasks.json dataset.
+
+Ground-truth ``expected_agents`` (independent of the router)
+------------------------------------------------------------
+Expected specialists are assigned by manual review of:
+  1. Task category / prompt intent
+  2. The skill tags those intents require
+  3. Default agent capability profiles in ``agents/profiles.py``
+
+Mapping used:
+  - note_extraction  → note_extractor
+      skills: parsing, summarization, fact_extraction
+  - quiz_mastery     → quiz_tracker
+      skills: quiz_generation, mastery_tracking, structured_qa
+  - deep_concept     → concept_tutor
+      skills: deep_reasoning, error_diagnosis, step_by_step_explanation,
+              (+ code_verification when verification is requested)
+  - multi_step_exam_prep → all three specialists in pipeline order
+
+These labels are NOT derived from router outputs. They exist so selection
+suitability can be scored against an a-priori specialist assignment.
+"""
 
 from __future__ import annotations
 
@@ -23,6 +44,21 @@ TOPICS = {
     "bayes": "Bayes Theorem",
 }
 
+REQUIRED_SKILLS = {
+    "note_extraction": ["parsing", "summarization", "fact_extraction"],
+    "quiz_mastery": ["quiz_generation", "mastery_tracking", "structured_qa"],
+    "deep_concept": ["deep_reasoning", "error_diagnosis", "step_by_step_explanation"],
+    "multi_step_exam_prep": [
+        "parsing",
+        "summarization",
+        "fact_extraction",
+        "deep_reasoning",
+        "step_by_step_explanation",
+        "quiz_generation",
+        "mastery_tracking",
+    ],
+}
+
 
 def _task(
     tid: str,
@@ -33,6 +69,7 @@ def _task(
     expected_tools: list[str],
     expected_subtasks: list[str],
     validation_keywords: list[str],
+    required_skills: list[str] | None = None,
 ) -> dict:
     return {
         "task_id": tid,
@@ -43,7 +80,12 @@ def _task(
         "expected_subtasks": expected_subtasks,
         "expected_agents": expected_agents,
         "expected_tools": expected_tools,
+        "required_skills": required_skills or REQUIRED_SKILLS.get(category, []),
         "validation_keywords": validation_keywords,
+        "ground_truth_note": (
+            "expected_agents assigned by manual review of task intent, "
+            "required skills, and default capability profiles — not router output"
+        ),
     }
 
 
@@ -233,6 +275,7 @@ def validate(tasks: list[dict]) -> None:
         "expected_subtasks",
         "expected_agents",
         "expected_tools",
+        "required_skills",
         "validation_keywords",
     }
     cats = {t["category"] for t in tasks}

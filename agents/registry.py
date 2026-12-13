@@ -41,6 +41,14 @@ class AgentRegistry:
     def all(self) -> list[AgentProfile]:
         return list(self._agents.values())
 
+    def available(self) -> list[AgentProfile]:
+        """Agents currently marked available for routing."""
+        return [a for a in self.all() if a.available]
+
+    def set_available(self, agent_id: str, available: bool = True) -> None:
+        agent = self.get(agent_id)
+        agent.available = available
+
     def ids(self) -> list[str]:
         return list(self._agents.keys())
 

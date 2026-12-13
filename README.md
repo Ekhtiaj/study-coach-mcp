@@ -11,7 +11,7 @@ Built against the teacher brief: *Multi-Agent Application Platform Design and Co
 | ≥3 functionally distinct AI agents | `note_extractor`, `quiz_tracker`, `concept_tutor` |
 | MCP tools for decompose / select / collaborate / aggregate | Orchestration MCP server: `decompose_task`, `select_agent`, `collaborate_agents`, `aggregate_results` |
 | Dynamic selection **or** context consistency (experimental) | Both — see `evaluation/results/EXPERIMENTS.md` |
-| Capability metadata + load/cost-aware routing | `Score = w_cap·Cap − w_cost·Cost − w_load·Load` |
+| Capability metadata + load/cost-aware routing | Two-stage: eligibility (`min_capability=0.60`) then `Score = w_cap·C − w_cost·K − w_load·L` (see `docs/dynamic_agent_selection.md`) |
 | Shared context, facts, compression, conflict detection | `core/state_store.py` |
 | Inter-agent messaging | `core/messaging.py` + MCP `collaborate_agents` |
 | Benchmark + ablation report | 40-task suite + `ABLATION_REPORT.md` / `REPORT_DRAFT.md` |
@@ -36,7 +36,7 @@ Weights are applied automatically by the router. Ordinary users do not configure
 | Agent | Model | Skills | Cost / Latency |
 |-------|-------|--------|----------------|
 | `note_extractor` | `nvidia/nemotron-3.5-lightning:free` | parsing, summarization, fact_extraction | 0.10 / 0.8s |
-| `quiz_tracker` | `google/gemma-4-26b-a4b-it:free` | quiz_generation, mastery_tracking, structured_qa | 0.35 / 1.3s |
+| `quiz_tracker` | `meta/muse-ember-1.1:free` | quiz_generation, mastery_tracking, structured_qa | 0.35 / 1.3s |
 | `concept_tutor` | `nvidia/nemotron-3-ultra-550b-a55b:free` | deep_reasoning, error_diagnosis, step_by_step_explanation, code_verification | 1.50 / 3.0s |
 
 Routing strategies (Dynamic is the default for the app; others are for research):
@@ -83,21 +83,26 @@ Dynamic agent selection runs automatically. Optional research routing modes live
 python evaluation/generate_benchmark.py
 python evaluation/run_ablation.py --limit 4 --mock   # quick smoke (mock OK for research)
 python evaluation/run_ablation.py --burst-load        # full 40-task study
+python evaluation/run_sensitivity.py --limit 4 --mock  # weight sensitivity (separate study)
 ```
 
 Mock mode remains available for reproducible experiments and offline testing via script flags / `StudyCoachOrchestrator(mock=True)`.
 
-### 3) Acceptance experiments + offline self-check
+### 3) Acceptance experiments + offline self-check + routing unit tests
 
 ```bat
 python evaluation/experiments.py
 python scripts/self_check.py
+python -m unittest tests.test_router -v
 ```
+
+Selection algorithm details: `docs/dynamic_agent_selection.md`.
 
 Outputs land in `evaluation/results/`:
 - `ablation_raw.json` / `summary_metrics.csv` / charts
 - `ABLATION_REPORT.md` / `REPORT_DRAFT.md`
 - `experiments.json` / `EXPERIMENTS.md` (dynamic selection + context consistency)
+- `sensitivity_raw.json` / `sensitivity_metrics.csv`
 
 ---
 

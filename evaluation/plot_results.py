@@ -99,8 +99,14 @@ def _markdown_report(summary: dict[str, Any], df: pd.DataFrame, bar: str, line: 
         "",
         "## Scoring Function",
         "```",
-        "Score(a,t) = w_cap * CapMatch(a,t) - w_cost * CostNorm(a) - w_load * LoadNorm(a)",
+        "Stage A: exclude unavailable agents and agents with C(a,t) < min_capability (default 0.60)",
+        "Stage B: Score(a,t) = w_cap * C(a,t) - w_cost * K(a) - w_load * L(a)",
         "```",
+        "",
+        "- Selection suitability uses manually reviewed `expected_agents` (task intent +",
+        "  required skills + capability profiles), not router self-labels.",
+        "- `selection_accuracy` in CSV/plots is the suitability percentage (compat alias).",
+        "- Capability fallback rate is reported separately when present in metrics.",
         "",
         "## Summary Metrics",
         "",
@@ -113,7 +119,8 @@ def _markdown_report(summary: dict[str, Any], df: pd.DataFrame, bar: str, line: 
         "",
         "## Observations (auto-draft)",
         "- Mock execution latency is modeled from agent base latency and load; use `--live` for wall-clock API latency.",
-        "- Acceptance evidence is in `EXPERIMENTS.md`: dynamic routing shifts selection under saturation and the shared state detects contradictory claims.",
+        "- Acceptance evidence is in `EXPERIMENTS.md`: among dual-eligible agents, dynamic routing can shift under saturation; shared state detects contradictory claims.",
+        "- Default weights and min_capability=0.60 are initial research settings, not claimed optimal.",
     ]
     # Simple auto commentary
     try:
