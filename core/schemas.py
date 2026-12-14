@@ -26,6 +26,7 @@ class AgentProfile(BaseModel):
     base_url_env: str
     system_prompt: str
     skills: dict[str, float] = Field(default_factory=dict)
+    # Relative research weight for routing / cost estimates — NOT live API prices.
     cost_per_1k_tokens: float = 0.0
     base_latency_sec: float = 1.0
     max_capacity: float = 1.0
@@ -227,7 +228,10 @@ class MetricBundle(BaseModel):
     total_tokens: int = 0
     execution_latency_sec: float = 0.0
     context_conflict_rate: float = 0.0
-    estimated_api_cost: float | None = None  # None = unavailable / not attributable
+    # Relative profile cost estimate (tokens × profile weights). Not invoice spend.
+    # ``estimated_api_cost`` kept as a backward-compatible alias field name in CSV.
+    relative_cost_estimate: float | None = None
+    estimated_api_cost: float | None = None  # alias of relative_cost_estimate
 
 
 StudyState = SharedStudyState

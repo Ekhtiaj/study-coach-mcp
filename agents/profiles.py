@@ -10,7 +10,12 @@ from core.schemas import AgentProfile
 
 
 def build_default_profiles() -> list[AgentProfile]:
-    """Three functionally distinct agents with research-facing capability metadata."""
+    """Three functionally distinct agents with research-facing capability metadata.
+
+    ``cost_per_1k_tokens`` values are **relative research weights** used by the
+    router and for ``relative_cost_estimate`` metrics. They are NOT live
+    OpenRouter invoice prices.
+    """
     return [
         AgentProfile(
             agent_id="note_extractor",
@@ -36,7 +41,7 @@ def build_default_profiles() -> list[AgentProfile]:
                 "step_by_step_explanation": 0.30,
                 "code_verification": 0.20,
             },
-            cost_per_1k_tokens=0.10,
+            cost_per_1k_tokens=0.10,  # relative profile weight, not API invoice price
             base_latency_sec=0.8,
             max_capacity=1.0,
             current_load=0.05,

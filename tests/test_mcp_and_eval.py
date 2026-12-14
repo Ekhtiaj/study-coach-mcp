@@ -274,7 +274,10 @@ class TestEvaluationMetrics(unittest.TestCase):
             },
         )
         # 1.0 * 0.10 + 1.0 * 1.50 = 1.60  (not equal-split of totals)
+        self.assertAlmostEqual(grade["relative_cost_estimate"], 1.60, places=4)
         self.assertAlmostEqual(grade["estimated_api_cost"], 1.60, places=4)
+        self.assertIn("relative", grade["relative_cost_estimate_note"].lower())
+        self.assertIn("not actual", grade["relative_cost_estimate_note"].lower())
 
     def test_missing_usage_reports_unavailable(self) -> None:
         state = SharedStudyState(session_id="x", goal="g")
@@ -287,8 +290,9 @@ class TestEvaluationMetrics(unittest.TestCase):
         state.agent_outputs = {"k": "x"}
         # No agent_output telemetry with tokens
         grade = grade_task(state, {"expected_agents": [], "validation_keywords": []})
+        self.assertIsNone(grade["relative_cost_estimate"])
         self.assertIsNone(grade["estimated_api_cost"])
-        self.assertIn("unavailable", grade["estimated_api_cost_note"])
+        self.assertIn("unavailable", grade["relative_cost_estimate_note"])
 
     def test_aggregate_keeps_metrics_separate(self) -> None:
         rows = [
@@ -327,6 +331,7 @@ class TestEvaluationMetrics(unittest.TestCase):
         self.assertEqual(m.pipeline_success_rate, 100.0)
         self.assertEqual(m.task_completion_rate, 50.0)
         self.assertEqual(m.selection_suitability, 50.0)
+        self.assertAlmostEqual(m.relative_cost_estimate, 0.2)
         self.assertAlmostEqual(m.estimated_api_cost, 0.2)
 
 

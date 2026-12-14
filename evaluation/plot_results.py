@@ -131,16 +131,25 @@ def _fmt(value: Any) -> str:
 def _markdown_report(summary: dict[str, Any], df: pd.DataFrame, bar: str, line: str) -> str:
     has_pipeline = "pipeline_success_rate" in df.columns
     has_suitability = "selection_suitability" in df.columns
-    has_cost = "estimated_api_cost" in df.columns
+    has_cost = (
+        "relative_cost_estimate" in df.columns or "estimated_api_cost" in df.columns
+    )
+    n_tasks = int(summary.get("n_tasks", len(df)))
+    is_smoke = bool(summary.get("smoke_test")) or n_tasks < 40
 
     lines = [
         "# Ablation Study Report Draft",
         "",
         "## Setup",
-        f"- Tasks evaluated: **{summary.get('n_tasks', len(df))}**",
+        f"- Tasks evaluated: **{n_tasks}**",
         f"- Mock mode: **{summary.get('mock', True)}**",
         f"- Burst load simulation: **{summary.get('burst_load', False)}**",
         "- Strategies: `static_fixed`, `static_round_robin`, `capability_only`, `dynamic`",
+        (
+            "- **Scope: smoke / subset run — not a full 40-task research result.**"
+            if is_smoke
+            else "- Scope: full benchmark run (40 tasks)."
+        ),
         "",
         "## Metric definitions (kept separate)",
         "",
@@ -155,9 +164,10 @@ def _markdown_report(summary: dict[str, Any], df: pd.DataFrame, bar: str, line: 
         "| `selection_accuracy` | Compatibility alias of selection suitability (%). |",
         "| `capability_fallback_rate` | Share of routing decisions that used "
         "capability-threshold fallback. |",
-        "| `estimated_api_cost` | From per-agent telemetry tokens × profile "
-        "`cost_per_1k_tokens`. Reported as **unavailable** when usage cannot be "
-        "attributed per agent (no equal-split invention). |",
+        "| `relative_cost_estimate` | Tokens × **relative** profile "
+        "`cost_per_1k_tokens` weights. **Not** actual API invoice spend. |",
+        "| `estimated_api_cost` | Compatibility alias of `relative_cost_estimate` "
+        "(same relative figure; unavailable when usage cannot be attributed). |",
         "",
         "## Scoring Function",
         "```",
@@ -172,19 +182,24 @@ def _markdown_report(summary: dict[str, Any], df: pd.DataFrame, bar: str, line: 
     ]
 
     if has_cost:
+        lines.append("### Cost notes")
+        lines.append("")
+        lines.append(
+            "- Profile `cost_per_1k_tokens` values (0.10 / 0.35 / 1.50) are "
+            "**manually assigned relative weights** for routing research, not "
+            "OpenRouter invoice prices."
+        )
         cost_notes = []
         for _, row in df.iterrows():
-            val = row.get("estimated_api_cost")
+            val = row.get("relative_cost_estimate", row.get("estimated_api_cost"))
             if val is None or (isinstance(val, float) and pd.isna(val)):
                 cost_notes.append(
-                    f"- `{row['strategy']}`: estimated API cost **unavailable** "
+                    f"- `{row['strategy']}`: relative cost estimate **unavailable** "
                     "(no attributable per-agent token usage)."
                 )
         if cost_notes:
-            lines.append("### Cost availability notes")
-            lines.append("")
             lines.extend(cost_notes)
-            lines.append("")
+        lines.append("")
 
     lines.extend(
         [

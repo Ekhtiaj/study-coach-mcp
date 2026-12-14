@@ -31,14 +31,12 @@ from core import orchestration_db
 from core.router import CapabilityRouter
 from core.schemas import RoutingMode, SharedStudyState, Subtask
 from core.scheduler import schedule_waves
-from core.state_store import StateStore
 
 mcp = MCPServer("study-orchestration")
 
 _registry = AgentRegistry(build_default_profiles())
 _router = CapabilityRouter(_registry)
 _decomposer = GoalDecomposer()
-_store = StateStore()  # host-compatible fact helpers for conflict detection
 
 
 def _loads(raw: str | dict | list | None, default: Any) -> Any:
@@ -160,16 +158,16 @@ def collaborate_agents(
 
     if action_l == "share_fact":
         claim = fact or content
-        # Reuse StateStore contradiction heuristics, then persist via SQLite.
         before = len(state.conflict_log)
-        _store.add_fact(state, claim, agent_id=from_agent or "orchestrator")
-        orchestration_db.save_session(state)
+        result = orchestration_db.share_fact(
+            state, claim, agent_id=from_agent or "orchestrator"
+        )
         return {
             "ok": True,
             "action": action_l,
-            "facts": list(state.compressed_facts),
-            "conflicts": len(state.conflict_log),
-            "new_conflict": len(state.conflict_log) > before,
+            "facts": list(result["facts"]),
+            "conflicts": int(result["conflicts"]),
+            "new_conflict": int(result["conflicts"]) > before,
             "storage": "sqlite",
         }
 

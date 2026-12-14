@@ -15,6 +15,7 @@ Metrics (kept separate on purpose):
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any
 
 from agents.profiles import build_default_profiles
@@ -43,11 +44,13 @@ def _pipeline_success(state: SharedStudyState, task: dict[str, Any]) -> tuple[bo
     return ok, flags
 
 
-def _per_agent_token_cost(state: SharedStudyState) -> tuple[float | None, str]:
-    """Estimate API cost from per-agent telemetry token usage.
+def _per_agent_relative_cost(state: SharedStudyState) -> tuple[float | None, str]:
+    """Relative profile cost from per-agent telemetry × profile cost weights.
 
-    Returns (cost, note). Cost is None when per-agent usage cannot be attributed.
-    Does NOT distribute total tokens evenly across agents.
+    Profile ``cost_per_1k_tokens`` values are manually assigned relative weights
+    for routing/research comparison — **not** live OpenRouter invoice prices.
+    Returns (estimate, note). Estimate is None when per-agent usage cannot be
+    attributed. Does NOT invent an equal-split allocation.
     """
     cost_map = {p.agent_id: p.cost_per_1k_tokens for p in build_default_profiles()}
     total_cost = 0.0
@@ -63,8 +66,15 @@ def _per_agent_token_cost(state: SharedStudyState) -> tuple[float | None, str]:
         total_cost += (total_tokens / 1000.0) * float(cost_map.get(str(agent_id), 0.0))
         attributed += 1
     if attributed == 0:
-        return None, "unavailable: no per-agent token usage in telemetry"
-    return round(total_cost, 6), f"attributed_from_{attributed}_agent_outputs"
+        return None, (
+            "unavailable: no per-agent token usage in telemetry; "
+            "relative profile cost cannot be attributed"
+        )
+    return (
+        round(total_cost, 6),
+        f"relative_profile_cost from {attributed} agent_outputs "
+        f"(not actual API invoice spend)",
+    )
 
 
 def grade_task(
@@ -131,7 +141,7 @@ def grade_task(
     else:
         completion_proxy = pipeline_ok and len((state.aggregated_response or "").strip()) >= 40
 
-    estimated_api_cost, cost_note = _per_agent_token_cost(state)
+    relative_cost, cost_note = _per_agent_relative_cost(state)
 
     return {
         "task_id": task.get("task_id"),
@@ -154,12 +164,17 @@ def grade_task(
         "total_tokens": state.token_usage.total_tokens,
         "execution_latency_sec": round(sum(exec_secs), 4),
         "context_conflict_rate": round(conflict_rate, 4),
-        "estimated_api_cost": estimated_api_cost,
+        "relative_cost_estimate": relative_cost,
+        # Compat alias — same relative profile estimate, not invoice spend.
+        "estimated_api_cost": relative_cost,
         "estimated_api_cost_note": cost_note,
+        "relative_cost_estimate_note": cost_note,
         "selected_agents": selected,
         "expected_agents": expected_agents,
         "used_fallback": state.used_fallback,
         "used_capability_fallback": any(d.used_capability_fallback for d in state.routing_log),
+        # Workload / assignment distribution signal (counts of who was selected).
+        "agent_selection_counts": dict(Counter(selected)),
         "routing_decisions": [
             {
                 "subtask_id": d.subtask_id,
@@ -169,10 +184,20 @@ def grade_task(
                 "reason": d.reason,
                 "score": d.score,
                 "capability": d.breakdown.capability_match,
+                "load_norm": d.breakdown.load_norm,
+                "cost_norm": d.breakdown.cost_norm,
             }
             for d in state.routing_log
         ],
     }
+
+
+def aggregate_selection_distribution(rows: list[dict[str, Any]]) -> dict[str, int]:
+    """Sum per-agent selection counts across graded tasks."""
+    totals: Counter[str] = Counter()
+    for row in rows:
+        totals.update(row.get("agent_selection_counts") or {})
+    return dict(totals)
 
 
 def aggregate_metrics(rows: list[dict[str, Any]]) -> MetricBundle:
@@ -183,7 +208,9 @@ def aggregate_metrics(rows: list[dict[str, Any]]) -> MetricBundle:
         * sum(r.get("selection_suitability", r.get("selection_accuracy", 0.0)) for r in rows)
         / n
     )
-    costs = [r.get("estimated_api_cost") for r in rows]
+    costs = [
+        r.get("relative_cost_estimate", r.get("estimated_api_cost")) for r in rows
+    ]
     known_costs = [c for c in costs if isinstance(c, (int, float))]
     avg_cost: float | None
     if known_costs:
@@ -218,5 +245,6 @@ def aggregate_metrics(rows: list[dict[str, Any]]) -> MetricBundle:
         context_conflict_rate=round(
             100.0 * sum(r.get("context_conflict_rate", 0.0) for r in rows) / n, 2
         ),
+        relative_cost_estimate=avg_cost,
         estimated_api_cost=avg_cost,
     )

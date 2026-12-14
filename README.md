@@ -135,9 +135,16 @@ The orchestrator calls the **orchestration** tools for every turn, then domain t
 
 ## Research metrics
 
-1. Task Completion Rate (%)
-2. Selection Accuracy (%)
-3. Scheduling Overhead (ms)
-4. Token Consumption (prompt + completion + total)
-5. Execution Latency (s)
-6. Context / State Conflict Rate (%)
+Kept separate on purpose:
+
+1. **Pipeline success rate** — structural end-to-end control-plane success
+2. **Task completion proxy** — automated keyword/structure check; **not** verified semantic correctness
+3. **Selection suitability** — match to independent benchmark `expected_agents` (`selection_accuracy` is a CSV/plot alias)
+4. **Capability fallback rate** — share of threshold-fallback routing decisions
+5. **Scheduling overhead (ms)**
+6. **Token consumption** (prompt + completion + total)
+7. **Execution latency (s)**
+8. **Context / state conflict rate (%)**
+9. **Relative cost estimate** — tokens × profile `cost_per_1k_tokens` **weights** (0.10 / 0.35 / 1.50). These are research-relative values for routing comparison, **not** actual OpenRouter invoice spend. CSV may still label the column `estimated_api_cost` for compatibility.
+
+Conversation saves under `study_sessions/` are local runtime data and are gitignored.

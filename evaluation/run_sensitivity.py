@@ -84,20 +84,31 @@ def main() -> int:
         default=0.60,
         help="Optional capability threshold for this experiment (default 0.60)",
     )
+    parser.add_argument(
+        "--tag",
+        type=str,
+        default="",
+        help="Optional filename tag for parallel experiment outputs",
+    )
     args = parser.parse_args()
     mock = not args.live
     tasks = load_tasks(args.limit)
     RESULTS.mkdir(parents=True, exist_ok=True)
+    tag = (args.tag or "").strip().replace(" ", "_")
 
     raw: dict[str, Any] = {
         "meta": {
             "n_tasks": len(tasks),
+            "smoke_test": bool(args.limit is not None and args.limit < 40),
             "mock": mock,
             "burst_load": args.burst_load,
             "min_capability": args.min_capability,
+            "experiment": "D_weight_sensitivity",
+            "tag": tag or "default",
             "note": (
                 "Sensitivity study only. Do not treat any single config as optimal; "
-                "compare suitability, completion, cost, latency, and fallback rate."
+                "compare suitability, completion, relative cost, latency, and fallback rate. "
+                "Profile costs are relative weights, not invoice prices."
             ),
         },
         "configs": {},
@@ -130,8 +141,12 @@ def main() -> int:
             }
         )
 
-    raw_path = RESULTS / "sensitivity_raw.json"
-    csv_path = RESULTS / "sensitivity_metrics.csv"
+    if tag:
+        raw_path = RESULTS / f"sensitivity_{tag}_raw.json"
+        csv_path = RESULTS / f"sensitivity_{tag}_metrics.csv"
+    else:
+        raw_path = RESULTS / "sensitivity_raw.json"
+        csv_path = RESULTS / "sensitivity_metrics.csv"
     raw_path.write_text(json.dumps(raw, indent=2), encoding="utf-8")
     pd.DataFrame(rows).to_csv(csv_path, index=False)
     print(f"Wrote {raw_path}")

@@ -29,6 +29,28 @@ def _run(coro):
     return asyncio.run(coro)
 
 
+def _mp_post_worker(i: int, session_id: str, db_path: str, q) -> None:
+    """Module-level worker for Windows multiprocessing spawn."""
+    os.environ["ORCH_DB_PATH"] = db_path
+    # Ensure project root imports work in spawned process.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from core import orchestration_db as odb  # local import for spawn
+
+    try:
+        st = odb.get_or_create_session(session_id)
+        odb.post_message(
+            st,
+            from_agent="orchestrator",
+            to_agent="concept_tutor",
+            content=f"proc-concurrent-{i}",
+            kind="handoff",
+        )
+        q.put(("ok", i))
+    except BaseException as exc:  # noqa: BLE001
+        q.put(("err", f"{type(exc).__name__}: {exc}"))
+
+
 class TestGenuineStdioCrossProcess(unittest.TestCase):
     """Part 1: real stdio transport + SQLite survival across process boundaries."""
 
@@ -99,32 +121,71 @@ class TestGenuineStdioCrossProcess(unittest.TestCase):
         contents = [m.content for m in s.agent_messages]
         self.assertEqual(contents, ["msg-0", "msg-1", "msg-2"])
 
-    def test_concurrent_writes_are_serialized(self) -> None:
-        sid = f"conc_{uuid.uuid4().hex[:8]}"
+    def test_stale_snapshot_concurrent_posts_preserve_all_messages(self) -> None:
+        """Deliberately reproduce lost-update risk: N workers share one stale snapshot.
+
+        All workers load the session once, wait on a barrier, then post using that
+        stale in-memory object. Atomic INSERT must keep every message.
+        """
+        sid = f"stale_{uuid.uuid4().hex[:8]}"
         orchestration_db.get_or_create_session(sid, topic="OS")
+        n = 12
+        barrier = threading.Barrier(n)
         errors: list[BaseException] = []
+        # One shared stale snapshot (the bug-prone pattern).
+        stale = orchestration_db.get_or_create_session(sid)
+        self.assertEqual(stale.agent_messages, [])
 
         def writer(i: int) -> None:
             try:
-                st = orchestration_db.get_or_create_session(sid)
+                barrier.wait(timeout=10)
                 orchestration_db.post_message(
-                    st,
+                    stale,
                     from_agent="orchestrator",
                     to_agent="quiz_tracker",
-                    content=f"concurrent-{i}",
+                    content=f"stale-concurrent-{i}",
                     kind="handoff",
                 )
             except BaseException as exc:  # noqa: BLE001
                 errors.append(exc)
 
-        threads = [threading.Thread(target=writer, args=(i,)) for i in range(8)]
+        threads = [threading.Thread(target=writer, args=(i,)) for i in range(n)]
         for t in threads:
             t.start()
         for t in threads:
             t.join()
         self.assertEqual(errors, [])
         final = orchestration_db.get_or_create_session(sid)
-        self.assertEqual(len(final.agent_messages), 8)
+        contents = sorted(m.content for m in final.agent_messages)
+        expected = sorted(f"stale-concurrent-{i}" for i in range(n))
+        self.assertEqual(contents, expected)
+
+    def test_multiprocess_concurrent_posts(self) -> None:
+        """Separate OS processes posting into one ORCH_DB_PATH must not drop messages."""
+        import multiprocessing as mp
+
+        sid = f"proc_{uuid.uuid4().hex[:8]}"
+        db = str(self.db)
+        n = 6
+        orchestration_db.get_or_create_session(sid, topic="Graphs")
+
+        ctx = mp.get_context("spawn")
+        q: mp.Queue = ctx.Queue()
+        procs = [
+            ctx.Process(target=_mp_post_worker, args=(i, sid, db, q)) for i in range(n)
+        ]
+        for p in procs:
+            p.start()
+        for p in procs:
+            p.join(timeout=60)
+            self.assertEqual(p.exitcode, 0, msg=f"worker exitcode={p.exitcode}")
+
+        results = [q.get(timeout=5) for _ in range(n)]
+        self.assertTrue(all(r[0] == "ok" for r in results), msg=str(results))
+        final = orchestration_db.get_or_create_session(sid)
+        contents = sorted(m.content for m in final.agent_messages)
+        expected = sorted(f"proc-concurrent-{i}" for i in range(n))
+        self.assertEqual(contents, expected)
 
     def test_stdio_tools_and_cross_process_persistence(self) -> None:
         """Spawn process A (stdio) → write → exit; spawn process B → read."""

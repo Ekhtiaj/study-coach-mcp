@@ -28,7 +28,7 @@ all available agents enter Stage B.
 ## Cost and workload normalization
 
 ```text
-K(a) = cost_per_1k_tokens(a) / max_cost      # max over available agents
+K(a) = cost_per_1k_tokens(a) / max_cost      # relative profile weights, not invoice prices
 L(a) = min(1, current_load(a) / max_capacity(a))
 ```
 

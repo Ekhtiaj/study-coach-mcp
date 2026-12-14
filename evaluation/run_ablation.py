@@ -1,10 +1,15 @@
 """Run Static vs Capability-Only vs Full Dynamic ablation across the benchmark.
 
-Exports:
+Exports (default / untagged):
   evaluation/results/ablation_raw.json
   evaluation/results/summary_metrics.csv
   evaluation/results/*.png
   evaluation/results/ABLATION_REPORT.md
+
+With ``--tag NAME`` also writes:
+  evaluation/results/ablation_NAME_raw.json
+  evaluation/results/ablation_NAME_summary_metrics.csv
+  evaluation/results/ablation_NAME_REPORT.md
 """
 
 from __future__ import annotations
@@ -28,9 +33,16 @@ load_dotenv(ROOT / ".env")
 
 from core.orchestrator import StudyCoachOrchestrator  # noqa: E402
 from core.schemas import RoutingMode  # noqa: E402
-from evaluation.evaluator import aggregate_metrics, grade_task  # noqa: E402
+from evaluation.evaluator import (  # noqa: E402
+    aggregate_metrics,
+    aggregate_selection_distribution,
+    grade_task,
+)
 from evaluation.plot_results import plot_and_report  # noqa: E402
-from evaluation.experiments import context_consistency_experiment, dynamic_selection_experiment  # noqa: E402
+from evaluation.experiments import (  # noqa: E402
+    context_consistency_experiment,
+    dynamic_selection_experiment,
+)
 
 RESULTS = Path(__file__).resolve().parent / "results"
 BENCHMARK = Path(__file__).resolve().parent / "benchmark_tasks.json"
@@ -98,20 +110,48 @@ def main() -> int:
         action="store_true",
         help="Simulate concurrent load so w_load affects dynamic routing",
     )
+    parser.add_argument(
+        "--tag",
+        type=str,
+        default="",
+        help="Optional filename tag, e.g. normal / burst",
+    )
+    parser.add_argument(
+        "--experiment",
+        type=str,
+        default="",
+        help="Human-readable experiment label stored in meta",
+    )
+    parser.add_argument(
+        "--skip-focused-experiments",
+        action="store_true",
+        help="Skip writing EXPERIMENTS.md (useful for secondary tagged runs)",
+    )
     args = parser.parse_args()
     mock = not args.live
 
     tasks = load_tasks(args.limit)
     RESULTS.mkdir(parents=True, exist_ok=True)
+    tag = (args.tag or "").strip().replace(" ", "_")
+    experiment = args.experiment or (
+        "B_high_workload" if args.burst_load else "A_normal_workload"
+    )
 
     raw: dict[str, Any] = {
         "meta": {
             "n_tasks": len(tasks),
+            "smoke_test": bool(args.limit is not None and args.limit < 40),
             "mock": mock,
             "burst_load": args.burst_load,
+            "experiment": experiment,
+            "tag": tag or "default",
             "latency_note": (
                 "Mock latency is modeled from each agent's base latency × load factor; "
-                "run with --live for real wall-clock latency."
+                "run with --live for real wall-clock API latency."
+            ),
+            "cost_note": (
+                "relative_cost_estimate uses profile cost_per_1k_tokens weights "
+                "(0.10/0.35/1.50); not actual API invoice spend."
             ),
         },
         "strategies": {},
@@ -122,35 +162,57 @@ def main() -> int:
         print(f"==> Running strategy: {name} ({len(tasks)} tasks, mock={mock})")
         grades = run_strategy(tasks, mode, mock=mock, burst_load=args.burst_load)
         metrics = aggregate_metrics(grades)
-        raw["strategies"][name] = {"metrics": metrics.model_dump(), "tasks": grades}
-        summary_rows.append({"strategy": name, **metrics.model_dump()})
+        distribution = aggregate_selection_distribution(grades)
+        raw["strategies"][name] = {
+            "metrics": metrics.model_dump(),
+            "agent_selection_distribution": distribution,
+            "tasks": grades,
+        }
+        summary_rows.append(
+            {
+                "strategy": name,
+                **metrics.model_dump(),
+                "selections_note_extractor": distribution.get("note_extractor", 0),
+                "selections_quiz_tracker": distribution.get("quiz_tracker", 0),
+                "selections_concept_tutor": distribution.get("concept_tutor", 0),
+            }
+        )
 
-    raw_path = RESULTS / "ablation_raw.json"
-    csv_path = RESULTS / "summary_metrics.csv"
+    if tag:
+        raw_path = RESULTS / f"ablation_{tag}_raw.json"
+        csv_path = RESULTS / f"ablation_{tag}_summary_metrics.csv"
+    else:
+        raw_path = RESULTS / "ablation_raw.json"
+        csv_path = RESULTS / "summary_metrics.csv"
+
     raw_path.write_text(json.dumps(raw, indent=2), encoding="utf-8")
     pd.DataFrame(summary_rows).to_csv(csv_path, index=False)
 
     report = plot_and_report(raw["meta"], csv_path, RESULTS)
+    if tag:
+        tagged_report = RESULTS / f"ablation_{tag}_REPORT.md"
+        tagged_report.write_text(report.read_text(encoding="utf-8"), encoding="utf-8")
+        print(f"Wrote {tagged_report}")
     print(f"Wrote {raw_path}")
     print(f"Wrote {csv_path}")
     print(f"Wrote {report}")
 
-    # ---- Focused experimental validation (acceptance evidence) ----
-    try:
-        exp = {
-            "dynamic_selection": dynamic_selection_experiment(),
-            "context_consistency": context_consistency_experiment(),
-        }
-        (RESULTS / "experiments.json").write_text(
-            json.dumps(exp, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
-        (RESULTS / "EXPERIMENTS.md").write_text(
-            _experiments_markdown(exp), encoding="utf-8"
-        )
-        print(f"Wrote {RESULTS / 'experiments.json'}")
-        print(f"Wrote {RESULTS / 'EXPERIMENTS.md'}")
-    except Exception as exc:  # noqa: BLE001
-        print(f"Experiments skipped: {exc}")
+    if not args.skip_focused_experiments:
+        try:
+            exp = {
+                "dynamic_selection": dynamic_selection_experiment(),
+                "context_consistency": context_consistency_experiment(),
+            }
+            (RESULTS / "experiments.json").write_text(
+                json.dumps(exp, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+            (RESULTS / "EXPERIMENTS.md").write_text(
+                _experiments_markdown(exp), encoding="utf-8"
+            )
+            print(f"Wrote {RESULTS / 'experiments.json'}")
+            print(f"Wrote {RESULTS / 'EXPERIMENTS.md'}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"Experiments skipped: {exc}")
     return 0
 
 
