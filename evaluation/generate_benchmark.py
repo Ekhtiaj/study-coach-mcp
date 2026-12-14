@@ -190,9 +190,19 @@ def build_tasks() -> list[dict]:
          ["Floyd", "all-pairs", "O(V^3)"]),
     ]
     for i, (nk, prompt, keys) in enumerate(tutor_prompts, 1):
-        tools = ["check_complexity_snippet"] if "complexity" in prompt.lower() or "code" in prompt.lower() else []
-        if "bayes" in prompt.lower() or "posterior" in prompt.lower() or "verify a posterior" in prompt.lower():
-            tools = ["verify_math_expression"]
+        # Only declare domain tools the prompt actually requires.
+        # Do NOT force check_complexity_snippet onto pure explanation tasks —
+        # that previously caused false pipeline failures (required_tools=False)
+        # even when decomposition, routing, execution, and aggregation succeeded.
+        pl = prompt.lower()
+        tools: list[str] = []
+        if "complexity" in pl or "code snippet" in pl or "code" in pl:
+            tools.append("check_complexity_snippet")
+        if "verify a posterior" in pl or (
+            "verify" in pl and ("posterior" in pl or "bayes" in pl or "math" in pl)
+        ):
+            if "verify_math_expression" not in tools:
+                tools.append("verify_math_expression")
         tasks.append(
             _task(
                 f"CT{i:02d}",
@@ -200,7 +210,7 @@ def build_tasks() -> list[dict]:
                 prompt,
                 nk,
                 ["concept_tutor"],
-                tools or ["check_complexity_snippet"],
+                tools,  # may be empty for explanation-only tasks
                 ["t2_tutor"],
                 keys,
             )
